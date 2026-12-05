@@ -68,6 +68,7 @@ def prepare_sft(input_path, tokenizer_path, output_path, max_seq_len=2048,
     seen, train_hashes, validation_hashes = set(), set(), set()
     kept = skipped = duplicates = assistant_tokens = 0
     source_counts = {}
+    source_revisions = {}
 
     def rows(path, destination, split):
         nonlocal kept, skipped, duplicates, assistant_tokens
@@ -82,9 +83,12 @@ def prepare_sft(input_path, tokenizer_path, output_path, max_seq_len=2048,
                 if not isinstance(row, dict):
                     skipped += 1; continue
                 source = row.get("source", row.get("source_name"))
+                source_id = row.get("source_id")
+                source_revision = row.get("source_revision", row.get("revision"))
                 license_name = row.get("license", row.get("license_id"))
-                if require_provenance and (not isinstance(source, str) or not source.strip() or not isinstance(license_name, str) or not license_name.strip()):
-                    raise ValueError(f"Missing source/license provenance at {path}:{line_no}")
+                if require_provenance and not all(isinstance(value, str) and value.strip()
+                        for value in (source_id, source_revision, license_name)):
+                    raise ValueError(f"Missing source_id/source_revision/license provenance at {path}:{line_no}")
                 if source:
                     source_counts[str(source)] = source_counts.get(str(source), 0) + 1
                 messages = _messages(row)
@@ -106,6 +110,12 @@ def prepare_sft(input_path, tokenizer_path, output_path, max_seq_len=2048,
                 formatted = _format(messages, tok, max_seq_len)
                 if formatted is None:
                     skipped += 1; continue
+                if source_id and source_revision:
+                    formatted["source_id"] = str(source_id)
+                    formatted["source_revision"] = str(source_revision)
+                    formatted["license"] = str(license_name or "")
+                    provenance_key = f"{source_id}@{source_revision}"
+                    source_revisions[provenance_key] = source_revisions.get(provenance_key, 0) + 1
                 seen.add(key); target_set.add(key)
                 assistant_tokens += sum(token != -100 for token in formatted["labels"])
                 destination.write(json.dumps(formatted, ensure_ascii=False) + "\n")
@@ -125,7 +135,7 @@ def prepare_sft(input_path, tokenizer_path, output_path, max_seq_len=2048,
         if overlap:
             raise ValueError(f"Train/validation instruction leakage: {len(overlap)} duplicate examples")
     manifest = {
-        "schema_version": 3, "input": str(input_path),
+        "schema_version": 4, "input": str(input_path),
         "input_sha256": hashlib.sha256(Path(input_path).read_bytes()).hexdigest(),
         "validation_input": str(validation_input) if validation_input else None,
         "validation_input_sha256": hashlib.sha256(Path(validation_input).read_bytes()).hexdigest() if validation_input else None,
@@ -135,10 +145,18 @@ def prepare_sft(input_path, tokenizer_path, output_path, max_seq_len=2048,
         "records_skipped": skipped, "exact_duplicates_removed": duplicates,
         "assistant_supervised_tokens": assistant_tokens, "max_seq_len": max_seq_len,
         "source_record_counts": source_counts,
+        "source_revisions": source_revisions,
+        "outputs": {"train": {"path": out.name,
+                               "sha256": hashlib.sha256(out.read_bytes()).hexdigest()}},
         "loss_mask": "assistant message content and EOS only; system/user markers and content masked",
         "validation_output": str(validation_out) if validation_out else None,
-        "provenance_policy": "source/license required" if require_provenance else "record when supplied; review before training"
+        "provenance_policy": "source_id/source_revision/license required" if require_provenance else "record when supplied; review before training"
     }
+    if validation_out:
+        manifest["outputs"]["validation"] = {
+            "path": validation_out.name,
+            "sha256": hashlib.sha256(validation_out.read_bytes()).hexdigest(),
+        }
     manifest_path = out.with_suffix(out.suffix + ".manifest.json")
     manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
     if not train_hashes:
