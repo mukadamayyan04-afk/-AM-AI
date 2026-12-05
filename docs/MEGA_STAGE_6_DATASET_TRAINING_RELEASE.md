@@ -225,3 +225,18 @@ This verifies the CPU test suite only. It is not a GPU preflight, base-model tra
 - Previous independently verified full CPU CI run: [47498561687](https://github.com/mukadamayyan04-afk/-AM-AI/actions/runs/47498561687), success. The latest code changes are not covered by that earlier run.
 
 **WP8 status: release validator hardened; verification of newest changes pending. No release artifact exists.**
+
+
+## Latest release-gate CI verification — 2026-12-05
+
+- GitHub Actions run: [47503693484](https://github.com/mukadamayyan04-afk/-AM-AI/actions/runs/47503693484)
+- Tested commit: `8a4957191874d1c2df5663a9014021ca21e7b3f7`
+- Result: **success**
+- Environment: Python 3.11.18, PyTorch 2.6.0+cpu, NumPy 2.2.6; CUDA unavailable in this CPU job.
+- `compileall`: passed.
+- Full pytest suite: **124 passed, 0 failed**.
+- Machine-readable pytest report artifact ID: `15925498696`.
+- The successful run includes the release-gate hardening and regression tests recorded above.
+- A subsequent documentation-only commit records this result; no source code changed after the tested commit in that documentation update.
+
+This is a verified CPU test result only. GPU preflight, publisher approvals, human review, base/SFT training and final release remain outstanding.
