@@ -128,7 +128,7 @@ def audit_splits(
                         )
 
                     if len(near_pairs) < 1000:
-                        for prior_index in candidate_indices:
+                        for prior_index in sorted(candidate_indices):
                             prior_signature = fp_signatures[prior_index]
                             distance = (signature ^ prior_signature).bit_count()
                             if distance <= near_duplicate_hamming:
