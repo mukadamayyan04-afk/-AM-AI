@@ -43,8 +43,23 @@ def build_readiness_report(
     review_doc = _load(review_register)
     review = {"valid": False, "total": expected_review_total, "reviewed": 0}
     if review_doc is not None:
-        result = validate_review_register(review_register, expected_review_total)
-        review.update(result)
+        try:
+            result = validate_review_register(review_register, expected_review_total)
+            review.update(result)
+        except (ValueError, TypeError, KeyError) as exc:
+            decisions = review_doc.get("decisions", [])
+            if not isinstance(decisions, list):
+                decisions = []
+            reviewed = sum(
+                1 for item in decisions
+                if isinstance(item, dict) and item.get("status") == "reviewed"
+            )
+            review.update({
+                "reviewed": min(reviewed, expected_review_total),
+                "unresolved_candidate_ids": list(range(reviewed + 1, expected_review_total + 1)),
+                "invalid_attestation_candidate_ids": [],
+                "validation_error": str(exc),
+            })
 
     pre_rights_doc = _load(pretraining_rights) or {}
     sft_rights_doc = _load(sft_rights) or {}
