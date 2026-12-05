@@ -1,3 +1,5 @@
+# data/README.md
+
 # NOVARA data intake
 
 ## Current pilot source
@@ -56,6 +58,6 @@ The bounded collection is stored in `data/raw/stage2_work3_4/` (git-ignored). It
 
 ## Mega Stage 2 Work 5 + 6 — Corpus freeze gate and audit
 
-The fail-closed source approval register is `rights_approvals.json`. It requires an exact source ID and immutable revision, explicit training approval, evidence URLs, and attribution text. It currently contains zero approvals. Therefore corpus snapshot v0.1.0 under `data/processed/final_corpus_v0.1.0/` intentionally has empty train and validation splits. Do not treat the empty snapshot as a trained-data release.
+The fail-closed source approval register is `rights_approvals.json`. It requires an exact source ID and immutable revision, explicit training approval, underlying-rights review and pretraining permission flags, HTTPS evidence URLs, attribution text, review scope, and an ISO-format review date. It currently contains zero approvals. Therefore corpus snapshot v0.1.0 under `data/processed/final_corpus_v0.1.0/` intentionally has empty train and validation splits. Do not treat the empty snapshot as a trained-data release.
 
 The builder is `src/novara/data/build_stage2_final_corpus.py`. It audits the available Work 3+4 candidate files, creates a separate exact-deduplicated quarantine derivative, and never changes raw candidate files. Work 6 report: `docs/reports/stage2_work5_6_report.md`. The 19,043 candidate rows include 17 excess normalized exact duplicates; all remain quarantined. Benchmark contamination and the unavailable IndicCorp prepared-data audit remain outstanding.
