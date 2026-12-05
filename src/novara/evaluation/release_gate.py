@@ -56,6 +56,24 @@ def validate_full_test_report(test_report: dict) -> dict:
     return {"total": total, "passed": passed, "failed": failed, "skipped": skipped}
 
 
+def validate_evaluation_comparison(comparison: dict, baseline: dict, candidate: dict) -> None:
+    if not isinstance(comparison, dict):
+        raise ValueError("Evaluation comparison report is required")
+    expected = {
+        "benchmark_sha256": baseline.get("benchmark_sha256"),
+        "case_count": baseline.get("total"),
+        "baseline_pass_rate": baseline.get("pass_rate"),
+        "candidate_pass_rate": candidate.get("pass_rate"),
+    }
+    for key, value in expected.items():
+        if comparison.get(key) != value:
+            raise ValueError(f"Evaluation comparison report does not match {key}")
+    if baseline.get("benchmark_sha256") != candidate.get("benchmark_sha256"):
+        raise ValueError("Baseline and SFT evaluation benchmark hashes differ")
+    if baseline.get("case_ids") != candidate.get("case_ids"):
+        raise ValueError("Baseline and SFT evaluation case identities/order differ")
+
+
 def validate_training_reports(base_training: dict, sft_training: dict,
                              base_checkpoint_sha256: str, sft_checkpoint_sha256: str) -> None:
     if base_training.get("status") != "training_completed":
@@ -89,10 +107,8 @@ def validate_release_manifest(manifest_path: str | Path) -> dict:
     for label, report, expected in (("baseline", base_eval, base_sha), ("SFT", sft_eval, sft_sha)):
         if report.get("schema_version") != 3 or report.get("model_run", {}).get("checkpoint_sha256") != expected:
             raise ValueError(f"{label} evaluation does not identify the exact release checkpoint")
-    if base_eval.get("benchmark_sha256") != sft_eval.get("benchmark_sha256"):
-        raise ValueError("Baseline and SFT evaluations must use the same benchmark hash")
-    if base_eval.get("case_ids") != sft_eval.get("case_ids"):
-        raise ValueError("Baseline and SFT evaluation case identities/order differ")
+    comparison = _json_report(root, doc.get("evaluation_comparison"), "evaluation_comparison")
+    validate_evaluation_comparison(comparison, base_eval, sft_eval)
     tests = doc.get("full_test_suite")
     if not isinstance(tests, dict) or tests.get("passed") is not True:
         raise ValueError("Full test suite must be explicitly marked passed")
