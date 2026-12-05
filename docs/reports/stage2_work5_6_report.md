@@ -79,4 +79,5 @@ The scanner found pattern matches in candidate text; these are **not confirmed p
 4. Verify each Gutenberg work and relevant jurisdiction.
 5. Verify each code repository's immutable source snapshot and file-level applicability of license; review generated/vendor content and email-like strings.
 6. Restore or reacquire the reviewed IndicCorp prepared data to this workspace and rerun its full audit before including it in any final corpus.
-7. Supply a pinned evaluation manifest for contamination checks, then create lineage-aware train/validation splits only after sources are approved.
+7. Resolve IndicCorp v2 CC0/version scope with the publisher and obtain source-level rights/provenance clarification before admitting its bounded sample.
+8. Supply a pinned evaluation manifest for contamination checks, then create lineage-aware train/validation splits only after sources are approved.
