@@ -1,0 +1,21 @@
+# docs/reports/indiccorp_near_duplicate_manual_review.json
+
+{
+  "schema_version": 1,
+  "dataset": "ai4bharat/IndicCorpV2",
+  "revision": "2d7285e6ce14fdb3fb2449c9f89427b9f582ac3f",
+  "candidate_method": "64-bit sampled 5-gram SimHash; manual content comparison",
+  "reviewed_candidate_count": 1,
+  "decisions": [
+    {
+      "keep_sha256": "a6b735adc9d7a1d86aadc4387d35c7d684cd02b4b37f90a1f7ba73f9cb0dbacc",
+      "drop_sha256": "8127d1006a13cf0e461e78621f1ca1e997d8e30f86da1660090059df6181becf",
+      "decision": "duplicate_variant",
+      "reason": "Both Assamese records contain the same sentence. The second differs only by a decorative leading emoji; retain the first source variant and remove the emoji-prefixed duplicate."
+    }
+  ],
+  "limitations": [
+    "The SimHash scan sampled at most 10,000 records; this adjudication resolves only the single surfaced candidate.",
+    "This is a content deduplication decision, not a legal rights determination or full corpus review."
+  ]
+}
