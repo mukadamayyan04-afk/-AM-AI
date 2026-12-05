@@ -43,4 +43,14 @@
 - A verified NVIDIA GPU environment for 42M pretraining and SFT.
 - Actual training runs and measured capability evaluations.
 
+
+## Latest verified CI
+
+- GitHub Actions run: [47513294900](https://github.com/mukadamayyan04-afk/-AM-AI/actions/runs/47513294900)
+- Tested commit: `04df638555ed2de225d83bf7fdb74eeb8fe6fc8c`
+- Result: **138 passed, 0 failed**; compile step and readiness snapshot also succeeded.
+- New context manager tests: 9 passed.
+- Readiness artifact still reports the model is not ready: 0/314 human reviews, zero pretraining/SFT approval records, no approved corpus, no verified CUDA device, no trained base/SFT checkpoints and no release manifest.
+- This CI result verifies software tests only. It does not verify learned capability or GPU training.
+
 **Mega Stage 8 status: IN PROGRESS.**
