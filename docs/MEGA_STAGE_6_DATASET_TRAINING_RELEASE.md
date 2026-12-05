@@ -197,3 +197,17 @@ The following engineering work has been committed. This is not a declaration tha
 - Base checkpoint: none.
 - SFT checkpoint: none.
 - Full CI: latest run pending at the time of this update.
+
+## Verified CPU CI result — 2026-12-05
+
+- GitHub Actions run: [47495062340](https://github.com/mukadamayyan04-afk/-AM-AI/actions/runs/47495062340)
+- Commit tested: `64ab628af22c50663a7892f4df5a2af88d99447b`
+- Python: 3.11.18
+- PyTorch: 2.6.0+cpu
+- NumPy: 2.2.6
+- CUDA available: false (CPU test job)
+- `compileall`: passed
+- Full pytest suite: **122 passed, 0 failed**
+- Machine-readable pytest report artifact uploaded (artifact ID `15922535732`).
+
+This verifies the CPU test suite only. It is not a GPU preflight, base-model training run, SFT run, or model-quality result.
