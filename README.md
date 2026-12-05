@@ -105,3 +105,15 @@ requires the explicit `--allow-pilot-corpus` acknowledgement. The 42M run
 requires CUDA and will not silently fall back to CPU. `--allow-cpu-smoke` is
 restricted to reduced configurations below 10M parameters. See
 `docs/STAGE_1_WORK_PACKAGE_3_4.md` for completion gates and limitations.
+
+## Ultra Stage — hybrid capability expansion
+
+The Ultra Stage adds a truthful capability registry and deterministic task router for multilingual chat, coding, app/website development, math/reasoning, attributed research, image understanding/generation, video understanding/generation, and audio understanding. Media-generation and media-understanding routes explicitly require separately configured specialist backends; the 42M text core is not represented as a standalone image/video generator. See `docs/ULTRA_STAGE_HYBRID_CAPABILITIES.md` and `configs/novara-ultra-capabilities.json`.
+
+Colab smoke check (no dataset download and no training):
+
+```bash
+python scripts/colab_ultra_preflight.py
+```
+
+This validates routing scaffolding and optionally counts non-empty nested `raw_row.text` values in the Sangraha sample files. It does not approve data rights, complete duplicate review, or authorize pretraining.
