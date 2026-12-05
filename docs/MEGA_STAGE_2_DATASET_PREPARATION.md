@@ -56,3 +56,7 @@ PYTHONPATH=src python -m novara.data.audit \
 - Work 6: run comprehensive exact and near-duplicate checks, contamination/leakage checks, language balance, quality filtering and final SHA-256 manifests.
 
 **No final training corpus is frozen, and no pretraining is authorized by completion of Work 1 alone.**
+
+## Work 2 — Dataset source-rights verification
+
+**Status: partial; no new source cleared for unconditional inclusion.** A preliminary source-rights triage is recorded in `docs/reports/dataset_source_rights_review.md`. IndicCorp v2, Sangraha and BPCC have publisher-level license declarations, but underlying source rights still need review. Sangraha components must remain separate; BPCC packaging terms do not clear underlying text, and IN-22 is evaluation-only. The exact pinned Simple-Stories-Eng-Hin card and generation provenance still need verification. Unverified Indic HPLT mirror remains blocked.
