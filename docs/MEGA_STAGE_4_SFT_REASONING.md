@@ -13,7 +13,9 @@
 - New `src/novara/training/sft_governance.py` fails closed unless the exact train and validation files match their manifest hashes, tokenizer identity matches, record counts agree, and every encoded record maps to an exact source/revision approval.
 - New `data/sft_rights_approvals.json` is intentionally empty. Each approval must explicitly record `approved_for_training`, reviewed underlying rights, SFT permission, privacy review, allowed license(s), HTTPS evidence, attribution, review scope and a valid ISO date.
 - Production SFT requires a disjoint held-out validation split and a real base checkpoint. Base/resume checkpoints must match the active tokenizer identity and exact model config. Checkpoint metadata and final run report record base-checkpoint and data/approval hashes.
-- SFT token IDs are range-checked against the model vocabulary; validation loss is weighted by supervised token count rather than averaging batch means.
+- SFT token IDs are range-checked against the model vocabulary; validation loss is weighted by supervised token count over the full held-out split, not only its first batches.
+- Admission independently rejects exact encoded train/validation record leakage even if an attacker or mistaken preprocessing step updates the manifest hashes.
+- SFT training validates finite positive hyperparameters and finite gradient norms; resume checks the exact original base-checkpoint hash.
 - Random initialization and unreviewed data can only be enabled through explicit smoke-test overrides; those overrides mark the run as not admitted.
 
 ### Production command (only after all admission gates pass)
@@ -37,14 +39,17 @@ python -m novara.training.sft \
 - Evaluation cases require a meaningful expected or forbidden check; vacuous all-pass cases are rejected.
 - Case IDs must be unique, prompts/checks are bounded, and responder failures, non-string outputs and empty outputs fail closed.
 - Reports carry a deterministic benchmark SHA-256, per-category pass rates and bounded final-answer samples. Hidden chain-of-thought is neither requested nor scored.
-- `compare_reports` refuses comparisons across different benchmark hashes or category sets and reports overall/category deltas for the same fixed benchmark.
-- Reports are written atomically.
+- `compare_reports` validates report schema, benchmark hash, ordered case identities, total/pass/fail counts, category totals and category rates before comparing overall/category deltas.
+- Evaluation handles one-shot iterators correctly, rejects empty/oversized benchmark inputs and includes ordered case IDs in each report.
+- Reports are written atomically using unique same-directory temporary files; invalid non-finite JSON values are rejected.
+- Added a 16-case, five-category starter benchmark at `evaluation/benchmarks/reasoning_v1.jsonl`. Its SHA-256 is `8fc6495292d1b5faa62813fb71f9a66fc88051a12475c1480970c196f5563ca4`. It is a small regression smoke suite, not a validated measure of broad reasoning ability.
+- SFT now writes `sft_run_report.json` with checkpoint/data hashes, admission evidence hash, model config, device/runtime and training hyperparameters. Resume verifies the original base-checkpoint hash and refuses a target step not beyond the saved step.
 
 Example usage from Python:
 
 ```python
 from novara.evaluation.tasks import load_cases, evaluate_responses, compare_reports
-cases = load_cases("evaluation/reasoning.jsonl")
+cases = load_cases("evaluation/benchmarks/reasoning_v1.jsonl")
 baseline = evaluate_responses(cases, baseline_responder)
 candidate = evaluate_responses(cases, candidate_responder)
 comparison = compare_reports(baseline, candidate)
@@ -56,6 +61,8 @@ The benchmark must remain separate from all pretraining/SFT data. It should incl
 
 - Python compilation for source and tests: passed.
 - `git diff --check`: passed.
+- Reasoning harness smoke: 16 cases loaded across five categories; generator handling, benchmark hash, report comparison and case identity checks passed using a synthetic responder (not a model capability score).
+- Pytest test cases expanded for generator/empty-input handling, report tampering, SFT license mismatch and exact encoded split leakage; they remain unexecuted because pytest is not installed in this sandbox and package installation failed.
 - Standard-library smoke checks: SFT admission (hashes, exact source/revision approval, license) passed; reasoning evaluation and same-benchmark comparison passed.
 - Pytest could not run in this ProductOS sandbox (`pytest` is not installed). No full-suite pass is claimed.
 - `data/sft_rights_approvals.json` currently has **zero** approvals. No production instruction corpus has been supplied or cleared.
