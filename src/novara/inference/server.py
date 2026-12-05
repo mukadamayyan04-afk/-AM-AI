@@ -50,6 +50,9 @@ def create_app(runtime=None, api_key=None, allow_unauthenticated=None, rate_limi
         max_new_tokens: int = Field(default=128, ge=1, le=1024)
         temperature: float = Field(default=0.8, gt=0.0, le=2.0)
         top_k: int = Field(default=40, ge=0, le=500)
+        top_p: float = Field(default=1.0, gt=0.0, le=1.0)
+        repetition_penalty: float = Field(default=1.0, ge=0.5, le=2.0)
+        seed: int | None = Field(default=None, ge=0)
         stream: bool = True
 
     @app.get("/health")
@@ -85,7 +88,8 @@ def create_app(runtime=None, api_key=None, allow_unauthenticated=None, rate_limi
         except Exception:
             raise HTTPException(status_code=503, detail="Model runtime is not ready")
         args = {"max_new_tokens": req.max_new_tokens, "temperature": req.temperature,
-                "top_k": req.top_k}
+                "top_k": req.top_k, "top_p": req.top_p,
+                "repetition_penalty": req.repetition_penalty, "seed": req.seed}
         if req.stream:
             def events():
                 try:
