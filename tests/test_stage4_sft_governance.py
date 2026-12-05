@@ -47,7 +47,7 @@ def test_sft_admission_checks_exact_provenance_and_hashes(tmp_path):
 def test_sft_admission_rejects_unapproved_source_revision(tmp_path):
     train, validation, manifest_path, approvals, tokenizer, manifest = _fixture(tmp_path)
     approvals.write_text(json.dumps({"schema_version": 1, "approvals": []}), encoding="utf-8")
-    with pytest.raises(ValueError, match="lack exact approved"):
+    with pytest.raises(ValueError, match="lacks exact approved"):
         validate_sft_admission(train, validation, tokenizer.metadata(), manifest_path, approvals)
 
 
