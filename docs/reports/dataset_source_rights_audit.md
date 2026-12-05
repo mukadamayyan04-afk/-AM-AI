@@ -1,5 +1,3 @@
-# docs/reports/dataset_source_rights_audit.md
-
 # AM NOVARA — Dataset Licensing & Source-Rights Audit
 
 Audit date: 2026-12-05  
@@ -11,7 +9,7 @@ Scope: every third-party dataset currently listed in `data/sources.json`, plus t
 
 | Source | Publisher / upstream declaration | Underlying-content assessment | NOVARA decision |
 |---|---|---|---|
-| AI4Bharat IndicCorp v2 | Dataset card says datasets created as part of the work are CC0-1.0. | The card does not establish provenance/rights for every individual underlying text in this bounded web-derived corpus. | **Conditional pilot only**; keep provenance and do not treat CC0 tag as blanket proof for every record. |
+| AI4Bharat IndicCorp v2 | Exact pinned v2 card declares CC0-1.0 for datasets created as part of the work. | Official AI4Bharat IndicCorp page separately describes scraped web sources and states CC-BY-NC-4.0 at page level; it does not explicitly identify v2. This creates a version/scope ambiguity, while individual underlying source rights also remain unverified. | **Hold from final training corpus** pending written publisher clarification for this exact v2 revision and underlying-source rights review. |
 | SmallScale Simple-Stories-Eng-Hin | Existing pinned intake metadata says MIT. | Exact pinned README and independent generation/source lineage were not retrievable in this audit session. MIT metadata alone is insufficient to establish the rights of every generated/translated story. | **Hold from new training ingestion** until pinned card, authorship and generation lineage are archived and checked. Existing bounded pilot remains quarantined from any release claim. |
 | AI4Bharat Sangraha — Verified | Hub card shows CC-BY-4.0. | Card describes scraped websites, OCR from PDFs and transcribed videos/podcasts/movies/courses. Publisher license does not by itself establish third-party rights in those source works. | **Blocked pending source-level clearance and attribution mapping.** |
 | AI4Bharat Sangraha — Unverified | Same repository-level CC-BY-4.0 tag. | Component is drawn from existing multilingual corpora; upstream licenses vary or may be unclear. | **Do not ingest** until every upstream corpus is identified and approved. |
@@ -26,8 +24,11 @@ Scope: every third-party dataset currently listed in `data/sources.json`, plus t
 
 ### IndicCorp v2
 - Official card: https://huggingface.co/datasets/ai4bharat/IndicCorpV2
-- Card states that datasets created as part of the work are CC0-1.0. This is a publisher declaration, not proof that all third-party source text is owned or waivable by the publisher.
+- Exact pinned v2 card states that datasets created as part of the work are CC0-1.0. This is a publisher declaration, not proof that all third-party source text is owned or waivable by the publisher.
+- Official AI4Bharat IndicCorp corpus page says IndicCorp was developed by scraping thousands of web sources, primarily news, magazines and books, and its page-level License section states CC-BY-NC-4.0. The page does not explicitly identify IndicCorp v2, so this audit does **not** assume that CC-BY-NC-4.0 governs the v2 revision. However, the difference in version/scope must be clarified by the publisher before v2 is admitted to a final corpus.
 - Existing NOVARA sample is pinned to revision `2d7285e6ce14fdb3fb2449c9f89427b9f582ac3f`.
+- Evidence: pinned v2 README `https://huggingface.co/datasets/ai4bharat/IndicCorpV2/blob/2d7285e6ce14fdb3fb2449c9f89427b9f582ac3f/README.md`; official IndicCorp page `https://indicnlp.ai4bharat.org/corpora/`; ACL 2023 paper record `https://aclanthology.org/2023.acl-long.693/`.
+- Decision updated 2026-12-05: keep the bounded sample quarantined. Request written confirmation that CC0 applies to this exact v2 revision and intended model-training/distribution use, plus source-level rights/provenance information or a clear publisher permission covering underlying scraped works. This is technical risk triage, not a legal conclusion.
 
 ### Sangraha
 - Official card: https://huggingface.co/datasets/ai4bharat/sangraha
@@ -70,6 +71,6 @@ Scope: every third-party dataset currently listed in `data/sources.json`, plus t
 
 ## Final Work 2 outcome
 
-**Technical audit and intake decisions are complete.** No source received blanket legal clearance. IndicCorp remains conditional pilot data; HPLT packaging terms are verified but underlying rights remain conditional; Sangraha, BPCC and Simple-Stories remain gated as detailed above. Project Gutenberg remains a candidate only. Training data ingestion must obey these decisions.
+**Technical audit and intake decisions are complete.** No source received blanket legal clearance. IndicCorp v2 is now held from the final corpus pending publisher clarification of the CC0/version scope and underlying source rights; HPLT packaging terms are verified but underlying rights remain conditional; Sangraha, BPCC and Simple-Stories remain gated as detailed above. Project Gutenberg remains a candidate only. Training data ingestion must obey these decisions.
 
 This work item is complete as a documented source-rights triage and fail-closed intake policy. It does not mean every source is legally cleared for model training or release.
