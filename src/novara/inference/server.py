@@ -60,6 +60,15 @@ def create_app(runtime=None, api_key=None, allow_unauthenticated=None, rate_limi
         source: str = Field(min_length=1, max_length=2000)
         text: str = Field(min_length=1, max_length=12000)
 
+    class BatchChatRequest(BaseModel):
+        prompts: list[str] = Field(min_length=1, max_length=8)
+        max_new_tokens: int = Field(default=128, ge=1, le=1024)
+        temperature: float = Field(default=0.8, gt=0.0, le=2.0)
+        top_k: int = Field(default=40, ge=0, le=500)
+        top_p: float = Field(default=1.0, gt=0.0, le=1.0)
+        repetition_penalty: float = Field(default=1.0, ge=0.5, le=2.0)
+        seed: int | None = Field(default=None, ge=0)
+
     class MemoryWrite(BaseModel):
         key: str = Field(min_length=1, max_length=128)
         value: str = Field(min_length=1, max_length=4000)
@@ -145,6 +154,24 @@ def create_app(runtime=None, api_key=None, allow_unauthenticated=None, rate_limi
             return store.clear("local", enabled=req.enabled)
         except PermissionError as exc:
             raise HTTPException(status_code=400, detail=str(exc))
+
+    @app.post("/v1/chat/batch")
+    def chat_batch(req: BatchChatRequest, request: Request):
+        authorize(request)
+        if any(not prompt.strip() or len(prompt) > 12000 for prompt in req.prompts):
+            raise HTTPException(status_code=422, detail="Each prompt must be non-empty and at most 12000 characters")
+        try:
+            engine = rt()
+            results = engine.generate_batch(
+                req.prompts, max_new_tokens=req.max_new_tokens,
+                temperature=req.temperature, top_k=req.top_k, top_p=req.top_p,
+                repetition_penalty=req.repetition_penalty, seed=req.seed)
+            return {"choices": [{"index": i, "message": {"role": "assistant", "content": text}}
+                                for i, text in enumerate(results)]}
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc))
+        except Exception:
+            raise HTTPException(status_code=503, detail="Batched inference unavailable")
 
     @app.get("/v1/models")
     def models(request: Request):
