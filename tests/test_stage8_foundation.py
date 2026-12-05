@@ -30,7 +30,7 @@ def test_retrieval_returns_source_and_untrusted_boundary():
     assert result[0].document_id == "d1"
     evidence = format_evidence(result)
     assert "https://example.test/guide" in evidence
-    assert "<UNTRUSTED_EVIDENCE>" in evidence
+    assert "untrusted reference data" in evidence
 
 def test_retrieval_limits_and_delete():
     index = LocalRetriever(max_documents=1, max_chars_per_document=10)
