@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from novara.evaluation.release_gate import sha256_file, validate_full_test_report, validate_release_manifest
+from novara.evaluation.release_gate import (sha256_file, validate_full_test_report,\n    validate_training_reports, validate_release_manifest)
 
 
 class ReleaseGateTests(unittest.TestCase):
@@ -28,6 +28,19 @@ class ReleaseGateTests(unittest.TestCase):
         }})
         self.assertEqual(result["passed"], 118)
         self.assertEqual(result["failed"], 0)
+
+
+    def test_release_gate_requires_exact_training_checkpoint_hashes(self):
+        base = {"status": "training_completed", "training": {
+            "latest_checkpoint_sha256": "a" * 64,
+            "best_checkpoint_sha256": "b" * 64,
+        }}
+        sft = {"status": "sft_training_completed",
+               "checkpoint_sha256": "c" * 64,
+               "base_checkpoint_sha256": "b" * 64}
+        validate_training_reports(base, sft, "b" * 64, "c" * 64)
+        with self.assertRaisesRegex(ValueError, "exact release checkpoint"):
+            validate_training_reports(base, sft, "d" * 64, "c" * 64)
 
     def test_artifact_hash_helper(self):
         with tempfile.TemporaryDirectory() as directory:
