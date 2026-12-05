@@ -32,7 +32,11 @@ class CorpusFinalizationTests(unittest.TestCase):
         self.output = self.root / "final_manifest.json"
 
     def write_review(self, reviewed):
-        row = {"candidate_id": 1, "status": "unresolved", "decision": None}
+        row = {
+            "candidate_id": 1, "status": "unresolved", "decision": None,
+            "split_a": "train", "split_b": "train",
+            "sha256_a": "a" * 64, "sha256_b": "b" * 64,
+        }
         if reviewed:
             row.update({
                 "status": "reviewed", "decision": "retain_both",
