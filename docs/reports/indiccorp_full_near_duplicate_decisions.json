@@ -1,0 +1,64 @@
+# docs/reports/indiccorp_full_near_duplicate_decisions.json
+
+{
+  "schema_version": 1,
+  "source_audit": "docs/reports/indiccorp_v2_sample_4m_x5_full_near_duplicate_audit.json",
+  "normalization": "NFC + casefold + remove leading Home breadcrumb + replace Unicode punctuation with spaces + collapse whitespace; preserve word boundaries",
+  "policy": "Only manually reviewed within-train pairs with punctuation/navigation/spacing-only differences are deduplicated. Word-boundary changes are retained pending language review. Original source files remain unchanged.",
+  "decisions": [
+    {
+      "candidate_id": 1,
+      "keep_sha256": "011eca673c7e521534993b614d4a105801e02987576ce7853ca28e3b3e66360e",
+      "drop_sha256": "7767c16654f5c8811301380ff960b6012c71c42aeeccd2d6b2a68bea27f96f3c",
+      "reason": "Same Assamese headline; dropped copy has only a leading Home breadcrumb."
+    },
+    {
+      "candidate_id": 2,
+      "keep_sha256": "e1bfa928645dc0cd84544af71bd997aa68cc6ed382db497989a172316a3fdb63",
+      "drop_sha256": "e376fed57c80293c33cc10583c9659f07427968393cd707f80243134b82ae23e",
+      "reason": "Same Assamese headline; dropped copy has only a leading Home breadcrumb."
+    },
+    {
+      "candidate_id": 12,
+      "keep_sha256": "64d294a854884e0b85df6c1801a70150cf43a0740a4aad317963d39466d03972",
+      "drop_sha256": "05898427e40db0478a16a243ba950ea1f1cb41e378cb58bf8aa10623e20c220e",
+      "reason": "Same Malayalam sentence; dropped variant adds trailing ellipsis punctuation."
+    },
+    {
+      "candidate_id": 13,
+      "keep_sha256": "782ff44bd140de8fb6be628433f9b075e9a83bea8f9d3f0a168485af3b507421",
+      "drop_sha256": "46a769b010eb49117955ffb84b95c6f170e5ffe798af7c4d20942de9f846e580",
+      "reason": "Same Malayalam sentence; dropped variant adds trailing ellipsis punctuation."
+    },
+    {
+      "candidate_id": 19,
+      "keep_sha256": "3b3dd02d3f5bb34ebf5b144029fd19ef468f87faf8c2113a3d4ff505bfef59ad",
+      "drop_sha256": "bbc76ae5a6ba68d21671e2a1234564b97394928f5832bd03111f97abb28add40",
+      "reason": "Same Marathi text; dropped variant omits spaces after sentence punctuation."
+    },
+    {
+      "candidate_id": 25,
+      "keep_sha256": "6c194dd5c488ca01ec30f0816f441cf350f50369bbd26c04ba5ad6a3b3ce8dfb",
+      "drop_sha256": "ca33c03523a2169ed11a3dde37d7ff9b8d36a27d9ca310b6a0b6ef9f01bf8fa3",
+      "reason": "Same Tamil sentence; dropped variant has only a leading // marker."
+    },
+    {
+      "candidate_id": 42,
+      "keep_sha256": "1d07f9b9bf2dc49b94c9b17c87a4e11131e64525192bd8fffb6a9b136a5c9568",
+      "drop_sha256": "9fdbe25dc52138736bf7eeb6b3e97b06dade631197b261d265e1800b33b80dd4",
+      "reason": "Same Telugu heading; dropped variant differs only in whitespace before colon."
+    },
+    {
+      "candidate_id": 270,
+      "keep_sha256": "83cbf55a88c322629c7b69c2d9a5c8604bdaf23a419e05b89bcb43fb4aecfda4",
+      "drop_sha256": "0449ca774f341f4fb3410f8ccfc5ab613f0a05aac2fb2d0bfa4969515b4a4ffb",
+      "reason": "Same Telugu two-sentence record; dropped variant omits a space after the full stop."
+    },
+    {
+      "candidate_id": 295,
+      "keep_sha256": "8ecca26b8f48bfebd552669eaa305008c35ace8de0364188f8aeabf4eda65962",
+      "drop_sha256": "3382a46f81fcc507dfc4c20af2e84673d6d8da6517b81f9063c7d4138e5b2ef3",
+      "reason": "Same Telugu two-sentence record; dropped variant omits a space after the full stop."
+    }
+  ]
+}
