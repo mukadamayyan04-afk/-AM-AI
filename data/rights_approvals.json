@@ -1,5 +1,7 @@
+# data/rights_approvals.json
+
 {
   "schema_version": 1,
-  "policy": "Fail closed. Only exact source_id + immutable source_revision approvals with evidence URLs and attribution text may enter a training corpus. Dataset-card license labels alone are insufficient.",
+  "policy": "Fail closed. Only exact source_id + immutable source_revision approvals with status=approved_for_training, underlying_rights_reviewed=true, pretraining_permitted=true, HTTPS evidence_urls, attribution_text, review_scope, and ISO review_date may enter a training corpus. Dataset-card license labels alone are insufficient.",
   "approvals": []
 }
