@@ -53,6 +53,20 @@ def validate_dataset_manifest(manifest_path, train_path, validation_path) -> dic
     }
 
 
+def validate_corpus_classification(manifest_payload: dict, allow_pilot_corpus: bool = False) -> str:
+    """Require an explicitly finalized production corpus or an explicit pilot override."""
+    classification = manifest_payload.get("corpus_classification")
+    if classification == "production":
+        if manifest_payload.get("finalization_status") != "approved":
+            raise ValueError("Production corpus manifest lacks approved finalization evidence")
+        return "production"
+    if classification == "pilot":
+        if not allow_pilot_corpus:
+            raise ValueError("Pilot corpus blocked for base pretraining; use --allow-pilot-corpus only for a labelled pilot run")
+        return "pilot"
+    raise ValueError("Dataset manifest must be finalized as corpus_classification=production or explicitly classified pilot")
+
+
 def validate_pretraining_inputs(config_path, tokenizer_path, train_jsonl,
                                 validation_jsonl, dataset_manifest,
                                 output_dir, require_cuda=True,
@@ -81,15 +95,7 @@ def validate_pretraining_inputs(config_path, tokenizer_path, train_jsonl,
             f"{audit['near_duplicate_candidate_count_capped']} candidate pairs surfaced"
         )
     manifest_payload = json.loads(Path(dataset_manifest).read_text(encoding="utf-8"))
-    corpus_classification = manifest_payload.get("corpus_classification")
-    if corpus_classification == "production":
-        if manifest_payload.get("finalization_status") != "approved":
-            raise ValueError("Production corpus manifest lacks approved finalization evidence")
-    elif corpus_classification == "pilot":
-        if not allow_pilot_corpus:
-            raise ValueError("Pilot corpus blocked for base pretraining; use --allow-pilot-corpus only for a labelled pilot run")
-    else:
-        raise ValueError("Dataset manifest must be finalized as corpus_classification=production or explicitly classified pilot")
+    corpus_classification = validate_corpus_classification(manifest_payload, allow_pilot_corpus)
     from .preflight import inspect_training_environment
     hardware = inspect_training_environment(config)
     if require_cuda and not hardware["runtime"]["cuda_available"]:
