@@ -80,7 +80,7 @@ Evidence: `docs/reports/indiccorp_full_near_duplicate_review.md`, redacted pair 
 
 ## Next execution gates
 
-1. Expand near-duplicate analysis beyond the existing 10,000-record sample if a full-corpus guarantee is required; the surfaced pair has already been reproduced and resolved.
+1. Manually adjudicate the 314 full-split SimHash candidates. Prioritize the two high-similarity train/validation pairs and the two retained word-boundary variants; do not treat template similarity as a confirmed duplicate without source context.
 2. Obtain publisher/source-owner clarification where rights scope is ambiguous; do not manufacture approvals.
 3. Verify the candidate English/Hinglish/code sources at the individual work/repository/source level.
 4. Re-run full quality, privacy, deduplication, provenance and benchmark-contamination checks with pinned evaluation manifests.
