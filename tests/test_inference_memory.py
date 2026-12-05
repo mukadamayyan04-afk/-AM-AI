@@ -29,3 +29,11 @@ def test_memory_bounds_inputs(tmp_path):
     store = LocalMemoryStore(tmp_path / "memory.sqlite")
     with pytest.raises(ValueError):
         store.put("u", "k", "x" * 4001, enabled=True)
+
+
+def test_memory_update_replaces_value_without_duplicate_rows(tmp_path):
+    store = LocalMemoryStore(tmp_path / "memory.sqlite")
+    store.put("u", "topic", "first", enabled=True)
+    store.put("u", "topic", "second", enabled=True)
+    assert store.list_keys("u", enabled=True) == ["topic"]
+    assert store.get("u", "topic", enabled=True)["value"] == "second"
