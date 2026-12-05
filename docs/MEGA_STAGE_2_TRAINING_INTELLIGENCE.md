@@ -1,0 +1,64 @@
+# AM NOVARA — Mega Stage 2: Training & Intelligence
+
+This stage contains six work packages. A package is only complete when its evidence gate is met; code scaffolding is not a substitute for a trained model.
+
+## WP 1 — Runtime verification
+
+- The connected ProductOS sandbox runs Python 3.11.2.
+- A temporary isolated environment installed pytest 9.2.0 and NumPy 2.4.6.
+- An isolated Python 3.11 environment installed pytest 9.2.0, NumPy 2.4.6 and CPU PyTorch 2.15.0.
+- Full suite result: **65 passed**, 3 non-blocking quantization deprecation/user warnings.
+- The connected ProductOS runtime itself remains CPU-only; `torch.cuda.is_available()` is false.
+- `.github/workflows/novara-tests.yml` installs CPU PyTorch and runs the complete suite on pushes, pull requests and manual dispatch. The workflow was committed and pushed, but its remote run status could not be retrieved through the connected GitHub Actions integration (404); no remote CI pass is claimed.
+
+## WP 2 — Larger, reviewed pretraining data
+
+### Selected candidate
+
+`ai4bharat/sangraha`, pinned to revision `8b813c3f62d37b2fa174d68c31e8b35ae2fe85e8`, declares CC-BY-4.0 in its official dataset card. Its `verified`, `unverified` and `synthetic` components have different provenance profiles and must remain separate.
+
+The initial Sangraha `verified` rows API attempt was blocked: the service tried to scan about 966 MB, exceeding its 300 MB scan limit, and its preview endpoint returned 500. No Sangraha records were retained. A future intake needs a range-capable reader over immutable revision-addressed Parquet files. The `unverified` component stays excluded pending upstream terms and quality review; the `synthetic` component stays separate because it includes translations and transliterations.
+
+### Reacquired IndicCorp v2 sample
+
+A larger sample was successfully reacquired from immutable revision `2d7285e6ce14fdb3fb2449c9f89427b9f582ac3f` using five evenly spaced 4 MiB ranges per language across 11 Indic languages:
+
+- 275,089 raw records and 226,331,762 UTF-8 text bytes.
+- Prepared output: 275,901 train records and 5,591 validation records (44 long documents split into chunks).
+- 36 exact duplicates removed; 1,590 short records filtered; 1 low-quality row filtered.
+- Audit: 0 cross-split exact duplicates, 0 group leakage, 0 missing provenance; one approximate near-duplicate candidate in the 10,000-record fingerprint sample, within train only and requiring manual review.
+- Native 32K tokenizer encoding produced **69,302,038 train tokens** and **1,389,777 validation tokens**; max token ID 31,999. Memory-mapped token-stream batch checks passed.
+- This is about **1.66 training tokens per 42M model parameter**. A commonly cited 20-token/parameter compute-optimal heuristic would be about 834M train tokens; it is a planning heuristic, not a hard law. Current sample is far below that scale.
+- The sample has no English records, so English, Roman Hinglish and code coverage still need reviewed sources.
+- The publisher declares CC0-1.0; this is still a bounded sample, and source-level rights review remains required.
+
+The raw and prepared JSONL files are in ignored `data/raw/` and `data/processed/` paths, not committed to Git. Re-run `python -m novara.data.indiccorp_intake --bytes-per-range 4194304 --ranges-per-language 5 --output data/raw/indiccorp_v2_sample_4m_x5.jsonl --manifest docs/reports/indiccorp_v2_sample_4m_x5_intake.json --output-dir data/processed/indiccorp_v2_sample_4m_x5` if the sandbox data is absent. Audit reports are committed under `docs/reports/`.
+
+## WP 3 — Verified GPU environment
+
+The ProductOS sandbox currently has no `nvidia-smi` executable and no PyTorch package. A real GPU run requires a separate verified CUDA environment. The existing preflight and `--require-cuda` gate must remain fail-closed; never report CPU as a substitute for the 42M run.
+
+## WP 4 — 42M foundation pretraining
+
+The existing launcher validates dataset hashes, schema, leakage, tokenizer identity and hardware before training. It must only run after WP 2 and WP 3 gates pass. No 42M pretraining run or useful base checkpoint is claimed yet.
+
+## WP 5 — Approved instruction dataset
+
+Prepare separate train and validation instruction data with per-record source/license provenance. Review factual quality, language coverage, privacy, safety, duplicates and benchmark contamination. The existing SFT formatter supports assistant-only loss masking; it does not create or license training examples.
+
+## WP 6 — Actual SFT run
+
+Run only from a real NOVARA base checkpoint and an approved instruction dataset. Record the base checkpoint hash, tokenizer identity, dataset manifest hashes, hardware, hyperparameters, validation loss/perplexity and best/latest checkpoint hashes. No SFT run is claimed yet.
+
+## Current gate summary
+
+| Work package | Status | Evidence / blocker |
+|---|---|---|
+| 1. Runtime verification | <strong>Passed locally</strong> | 65/65 full tests pass in isolated CPU PyTorch environment; GitHub Actions run still pending |
+| 2. Larger reviewed data | Partial | 275,089 raw records / 69.3M train tokens reacquired and audited; English coverage, near-duplicate review and broader source review remain |
+| 3. GPU environment | Blocked | No CUDA GPU exposed in ProductOS sandbox |
+| 4. 42M pretraining | Blocked | Requires WP 2 and WP 3 |
+| 5. Approved SFT data | Pending | No approved instruction corpus supplied or imported |
+| 6. SFT training | Blocked | Requires a real base checkpoint and WP 5 |
+
+No model-quality, reasoning, or safety capability claim should be made from tokenizer tests or pipeline checks.

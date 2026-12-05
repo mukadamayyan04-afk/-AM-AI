@@ -1,0 +1,39 @@
+{
+  "schema_version": 2,
+  "source_file": "indiccorp_v2_sample.jsonl",
+  "source_id": "ai4bharat/IndicCorpV2",
+  "license": "CC0-1.0 (declared by dataset publisher)",
+  "dataset_ids": [
+    "ai4bharat/IndicCorpV2"
+  ],
+  "dataset_revisions": [
+    "2d7285e6ce14fdb3fb2449c9f89427b9f582ac3f"
+  ],
+  "split_method": "group_sha256_bucket_2_percent_validation",
+  "counts": {
+    "seen": 81900,
+    "kept": 83550,
+    "duplicates": 7,
+    "too_short": 346,
+    "long_docs_split": 14,
+    "train_records": 81911,
+    "validation_records": 1639
+  },
+  "language_record_counts": {
+    "as": 8038,
+    "bn": 6754,
+    "gu": 8389,
+    "hi": 7800,
+    "kn": 9534,
+    "ml": 7183,
+    "mr": 7481,
+    "pa": 7705,
+    "ta": 6837,
+    "te": 6929,
+    "ur": 6900
+  },
+  "outputs": {
+    "train": "train.jsonl",
+    "validation": "validation.jsonl"
+  }
+}

@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "am-novara"
+version = "0.2.0"
+description = "Independent decoder-only Transformer foundation for AM NOVARA"
+requires-python = ">=3.10"
+dependencies = ["torch>=2.2", "numpy>=1.26"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+legacy-tokenizer = ["tokenizers>=0.20,<1.0"]
+server = ["fastapi>=0.110", "uvicorn[standard]>=0.27"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

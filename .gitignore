@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+build/
+dist/
+
+# Runtime/model artifacts
+checkpoints/
+*.pt
+*.pth
+*.safetensors
+*.log
+
+# ProductOS runtime metadata
+.productos/
+.productos-agent-busy
+.productos-pull-complete
+.productos-stack
+
+# Editor/OS
+.DS_Store
+.vscode/
+.idea/
+
+# Existing web scaffold build artifacts
+.next/
+node_modules/
+
+# NOVARA datasets and training artifacts
+data/raw/
+data/processed/
+data/encoded/
+artifacts/
+runs/
+*.bin
+*.pt
+*.safetensors

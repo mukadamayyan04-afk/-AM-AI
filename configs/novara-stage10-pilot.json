@@ -1,0 +1,13 @@
+{
+  "model_name": "AM NOVARA Stage 10 Pilot (not base release)",
+  "vocab_size": 15881,
+  "max_seq_len": 128,
+  "d_model": 128,
+  "n_layers": 2,
+  "n_heads": 4,
+  "mlp_hidden_dim": 344,
+  "dropout": 0.0,
+  "rope_theta": 10000.0,
+  "tie_embeddings": true,
+  "bias": false
+}

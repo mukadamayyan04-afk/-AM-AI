@@ -1,0 +1,13 @@
+{
+  "model_name": "AM NOVARA Base",
+  "vocab_size": 32000,
+  "max_seq_len": 2048,
+  "d_model": 512,
+  "n_layers": 8,
+  "n_heads": 8,
+  "mlp_hidden_dim": 1376,
+  "dropout": 0.0,
+  "rope_theta": 10000.0,
+  "tie_embeddings": true,
+  "bias": false
+}

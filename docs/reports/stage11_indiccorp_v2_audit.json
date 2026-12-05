@@ -1,0 +1,315 @@
+{
+  "schema_version": 1,
+  "dataset": "ai4bharat/IndicCorpV2",
+  "revision": "2d7285e6ce14fdb3fb2449c9f89427b9f582ac3f",
+  "license_declaration": "CC0-1.0 (declared by dataset publisher)",
+  "license_caveat": "Publisher declares CC0-1.0; retain source attribution/provenance and review source-level rights where applicable.",
+  "sampling": {
+    "method": "deterministic evenly spaced HTTP byte ranges per language file",
+    "bytes_per_range": 2097152,
+    "ranges_per_language": 3,
+    "full_dataset_downloaded": false
+  },
+  "languages": {
+    "as": {
+      "file": "data/as.txt",
+      "source_file_bytes": 1182787233,
+      "ranges": [
+        {
+          "offset": 0,
+          "bytes": 2097152,
+          "sha256": "4f4b04a509b7783bc945c87eefc23af3581f966a731c3883e13b5e1e058e364c"
+        },
+        {
+          "offset": 590345040,
+          "bytes": 2097152,
+          "sha256": "ae0b6cd4ffd361c15f523e8c16914bc40426270ccd496c38d045c441c96e0c28"
+        },
+        {
+          "offset": 1180690081,
+          "bytes": 2097152,
+          "sha256": "e1bfbc8bba02597d63ea922d82f17fd4b71acc5a2504adfaee755789445abe82"
+        }
+      ],
+      "lines_seen": 17794,
+      "kept": 8039,
+      "duplicates": 4,
+      "too_short": 9751,
+      "script_mismatch": 0,
+      "redactions": 56
+    },
+    "bn": {
+      "file": "data/bn.txt",
+      "source_file_bytes": 15992871652,
+      "ranges": [
+        {
+          "offset": 0,
+          "bytes": 2097152,
+          "sha256": "ded3e8e7f6918da0137e6c051adb9471b86dbb34dcdc3269f36c21f3c96b3598"
+        },
+        {
+          "offset": 7995387250,
+          "bytes": 2097152,
+          "sha256": "3b49f25d49b4f06266f6abd1482607589353b4139d62613cd48000c3d22bf08a"
+        },
+        {
+          "offset": 15990774500,
+          "bytes": 2097152,
+          "sha256": "0a84aef24c7c9b79b8cd74f289adcf9566833e75b149bbc225bb89e7a6424435"
+        }
+      ],
+      "lines_seen": 16054,
+      "kept": 6559,
+      "duplicates": 0,
+      "too_short": 9480,
+      "script_mismatch": 0,
+      "redactions": 69
+    },
+    "gu": {
+      "file": "data/gu.txt",
+      "source_file_bytes": 14130326225,
+      "ranges": [
+        {
+          "offset": 0,
+          "bytes": 2097152,
+          "sha256": "0725c7f5e71c9caede21b9b3883f2f0249309d610c084990b1dc820ed9a1d1e7"
+        },
+        {
+          "offset": 7064114536,
+          "bytes": 2097152,
+          "sha256": "7bab3ee8db9d4226b719f3b942faaa5aa82a5b6a5188b3ddc672022f36a50d96"
+        },
+        {
+          "offset": 14128229073,
+          "bytes": 2097152,
+          "sha256": "b05727fa478f60e23ad534c739021e69a4d7a5c52ca090b5f8f46c6e2f99a18b"
+        }
+      ],
+      "lines_seen": 19514,
+      "kept": 8390,
+      "duplicates": 0,
+      "too_short": 11121,
+      "script_mismatch": 0,
+      "redactions": 51
+    },
+    "hi": {
+      "file": "data/hi-1.txt",
+      "source_file_bytes": 26661096882,
+      "ranges": [
+        {
+          "offset": 0,
+          "bytes": 2097152,
+          "sha256": "2539457296861014fd16e48b20245eadd1507b1ea58a18e32414291ae2d29329"
+        },
+        {
+          "offset": 13329499865,
+          "bytes": 2097152,
+          "sha256": "b48790e7865aa9f3924a649300107f37e1e329d172dd7e95a487d845809bd774"
+        },
+        {
+          "offset": 26658999730,
+          "bytes": 2097152,
+          "sha256": "54539c75889e4706c7b876cd4c9f5afb8282940ef349d0ee41588f62b63881f2"
+        }
+      ],
+      "lines_seen": 16767,
+      "kept": 7626,
+      "duplicates": 0,
+      "too_short": 9136,
+      "script_mismatch": 0,
+      "redactions": 36
+    },
+    "kn": {
+      "file": "data/kn.txt",
+      "source_file_bytes": 19582655935,
+      "ranges": [
+        {
+          "offset": 0,
+          "bytes": 2097152,
+          "sha256": "b4de324a9a9241c3070c13548667550870e3c6a63f753ead61ae7a77c887a084"
+        },
+        {
+          "offset": 9790279391,
+          "bytes": 2097152,
+          "sha256": "2d462718553efda027721d03aca5a48ab5d79485352152c1f1dd2f5f49529284"
+        },
+        {
+          "offset": 19580558783,
+          "bytes": 2097152,
+          "sha256": "bdd9cfa783d88e0c6646563fe122aa61bb9cdbc33546f738f68988011dd13bf9"
+        }
+      ],
+      "lines_seen": 21570,
+      "kept": 9252,
+      "duplicates": 2,
+      "too_short": 12313,
+      "script_mismatch": 0,
+      "redactions": 46
+    },
+    "ml": {
+      "file": "data/ml.txt",
+      "source_file_bytes": 26319980640,
+      "ranges": [
+        {
+          "offset": 0,
+          "bytes": 2097152,
+          "sha256": "174a523931d96941873024e7057055ada63166c09cb434d0d118936d40f539bd"
+        },
+        {
+          "offset": 13158941744,
+          "bytes": 2097152,
+          "sha256": "87a40f1c8ad2f2457910d2741a2972a227254e0956289816d7896378e255d730"
+        },
+        {
+          "offset": 26317883488,
+          "bytes": 2097152,
+          "sha256": "5383043e8b6ab132f415a85d02e6b65657c4a2044d36608437e30098c0a2ed6f"
+        }
+      ],
+      "lines_seen": 15580,
+      "kept": 7017,
+      "duplicates": 0,
+      "too_short": 8563,
+      "script_mismatch": 0,
+      "redactions": 82
+    },
+    "mr": {
+      "file": "data/mr.txt",
+      "source_file_bytes": 14553660884,
+      "ranges": [
+        {
+          "offset": 0,
+          "bytes": 2097152,
+          "sha256": "bab54427cdaabd20787432351679af4c45a5128638e0bb18fa1e6809dd85ac04"
+        },
+        {
+          "offset": 7275781866,
+          "bytes": 2097152,
+          "sha256": "d9dabf4b4743e5c1d7b62cca8e8343cade78a0b23925f228f8272a5d050d8c53"
+        },
+        {
+          "offset": 14551563732,
+          "bytes": 2097152,
+          "sha256": "8aca42ee2ed368129442c19f1f845123b0f3cfa0f26ebf01175c6c03eda2a36b"
+        }
+      ],
+      "lines_seen": 16580,
+      "kept": 7209,
+      "duplicates": 3,
+      "too_short": 9368,
+      "script_mismatch": 0,
+      "redactions": 38
+    },
+    "pa": {
+      "file": "data/pa.txt",
+      "source_file_bytes": 9480517356,
+      "ranges": [
+        {
+          "offset": 0,
+          "bytes": 2097152,
+          "sha256": "1b562b4fff8abc8e4d71d643724421e9bba2dc575b6d17c7413c076c26fd88d2"
+        },
+        {
+          "offset": 4739210102,
+          "bytes": 2097152,
+          "sha256": "9b3fc5c93b6a78435d8554cbca2dd62dfbdd2722cf651cb390ea20d7dd1da165"
+        },
+        {
+          "offset": 9478420204,
+          "bytes": 2097152,
+          "sha256": "ad6433297baa88e7c3a03c538fa4349153bee6b1e079e3a37868a15179afc047"
+        }
+      ],
+      "lines_seen": 18316,
+      "kept": 7706,
+      "duplicates": 0,
+      "too_short": 10605,
+      "script_mismatch": 0,
+      "redactions": 44
+    },
+    "ta": {
+      "file": "data/ta.txt",
+      "source_file_bytes": 11790368869,
+      "ranges": [
+        {
+          "offset": 0,
+          "bytes": 2097152,
+          "sha256": "83a8284b8cdbcda930df07fe4f95e1237c00e43bd04216661f7c8430ccb269a1"
+        },
+        {
+          "offset": 5894135858,
+          "bytes": 2097152,
+          "sha256": "065a5b41df7d1d994ba397bee8695a9612688cf0f6f40d9be8024027cae09578"
+        },
+        {
+          "offset": 11788271717,
+          "bytes": 2097152,
+          "sha256": "e5cd6fcb7995d69d2410dc5790c50afbce6ab094ca37e5836a34ab30fa02cdc3"
+        }
+      ],
+      "lines_seen": 15392,
+      "kept": 6532,
+      "duplicates": 47,
+      "too_short": 8813,
+      "script_mismatch": 0,
+      "redactions": 108
+    },
+    "te": {
+      "file": "data/te.txt",
+      "source_file_bytes": 15760603733,
+      "ranges": [
+        {
+          "offset": 0,
+          "bytes": 2097152,
+          "sha256": "fc8df780fc19848db01bede49b49c856c2980555ff5bcd3e9c8eda2bb6ade82d"
+        },
+        {
+          "offset": 7879253290,
+          "bytes": 2097152,
+          "sha256": "10e769f506c560e822d24193dc0c839d9c65ab7ca487a1593e8a90189989df73"
+        },
+        {
+          "offset": 15758506581,
+          "bytes": 2097152,
+          "sha256": "7f7e6a92e3385415c68ab53a960365dd5556e820167da5f1b8de0dbec932cd00"
+        }
+      ],
+      "lines_seen": 17122,
+      "kept": 6930,
+      "duplicates": 20,
+      "too_short": 10160,
+      "script_mismatch": 0,
+      "redactions": 34
+    },
+    "ur": {
+      "file": "data/ur.txt",
+      "source_file_bytes": 5589070760,
+      "ranges": [
+        {
+          "offset": 0,
+          "bytes": 2097152,
+          "sha256": "cb4c59db609548016a159d2988d62394bf4586a04af1260a783dc2ebdf930643"
+        },
+        {
+          "offset": 2793486804,
+          "bytes": 2097152,
+          "sha256": "8cdcb6f67efd07549bd7e865cb7eb3ed0558bdab9c3ba0ce2a4123ff99ed9edf"
+        },
+        {
+          "offset": 5586973608,
+          "bytes": 2097152,
+          "sha256": "ae0789c6c76ce53cd75d013338f1cd470dd688876ddfbe53e35598cac53b1196"
+        }
+      ],
+      "lines_seen": 17308,
+      "kept": 6640,
+      "duplicates": 1,
+      "too_short": 10666,
+      "script_mismatch": 0,
+      "redactions": 40
+    }
+  },
+  "total_records": 81900,
+  "total_kept_bytes_utf8": 67853578,
+  "output": "data/raw/indiccorp_v2_sample.jsonl"
+}

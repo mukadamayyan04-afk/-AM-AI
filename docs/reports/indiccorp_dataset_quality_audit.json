@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "files": {
+    "train": {
+      "path": "data/processed/indiccorp_v2_sample/train.jsonl",
+      "sha256": "5d1f5d432765637ba37f503e5d3ee7cbf9633788d310d6e739647fe35392e3bb"
+    },
+    "validation": {
+      "path": "data/processed/indiccorp_v2_sample/validation.jsonl",
+      "sha256": "d16ff5a43a1dcea94fe794d74d0bdb090dc10c8592232530dafbcebb6f44da35"
+    }
+  },
+  "counts": {
+    "train_records": 81911,
+    "train_empty_or_short": 0,
+    "validation_records": 1639,
+    "validation_empty_or_short": 0
+  },
+  "characters": {
+    "train_characters": 26182854,
+    "validation_characters": 519131
+  },
+  "language_record_counts": {
+    "train": {
+      "as": 7862,
+      "bn": 6610,
+      "gu": 8244,
+      "hi": 7658,
+      "kn": 9324,
+      "ml": 7056,
+      "mr": 7347,
+      "pa": 7560,
+      "ta": 6719,
+      "te": 6790,
+      "ur": 6741
+    },
+    "validation": {
+      "as": 176,
+      "bn": 144,
+      "gu": 145,
+      "hi": 142,
+      "kn": 210,
+      "ml": 127,
+      "mr": 134,
+      "pa": 145,
+      "ta": 118,
+      "te": 139,
+      "ur": 159
+    }
+  },
+  "missing_provenance_records": {},
+  "cross_split_exact_duplicate_count": 0,
+  "cross_split_group_leakage_count": 0,
+  "near_duplicate_candidate_count_capped": 1,
+  "near_duplicate_candidates": [
+    {
+      "split_a": "train",
+      "split_b": "train",
+      "hamming_distance": 0,
+      "sha256_a": "a6b735adc9d7a1d86aadc4387d35c7d684cd02b4b37f90a1f7ba73f9cb0dbacc",
+      "sha256_b": "8127d1006a13cf0e461e78621f1ca1e997d8e30f86da1660090059df6181becf",
+      "sample_a": "–ৰাজ্যখনৰ অনুসূচিত জনজাতিৰ এক উপজাতি হিচাপে তালিকাত থকা ‘লালুং’ শব্দটোৰ স্থানত ‘তিৱা’ শব্দটো ব্যৱহাৰৰ বাবে ৰাজ্য চৰকাৰে ভাৰত চৰকাৰক অনুৰোধ জনাব বুলি আজিৰ কেবিনেটে সিদ্ধান্ত গ্ৰহণ ক",
+      "sample_b": "➡️ ৰাজ্যখনৰ অনুসূচিত জনজাতিৰ এক উপজাতি হিচাপে তালিকাত থকা ‘লালুং’ শব্দটোৰ স্থানত ‘তিৱা’ শব্দটো ব্যৱহাৰৰ বাবে ৰাজ্য চৰকাৰে ভাৰত চৰকাৰক অনুৰোধ জনাব বুলি আজিৰ কেবিনেটে সিদ্ধান্ত গ্ৰহণ",
+      "candidate_method": "64-bit-sampled-5gram-simhash"
+    }
+  ],
+  "near_duplicate_records_sampled": 10000,
+  "near_duplicate_method": "64-bit SimHash over up to 128 evenly sampled normalized character 5-grams per record; candidate signal only, manual review recommended",
+  "passed": true
+}

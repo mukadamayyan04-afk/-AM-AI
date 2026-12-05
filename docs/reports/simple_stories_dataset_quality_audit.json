@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "files": {
+    "train": {
+      "path": "data/processed/simple_stories_32mb/train.jsonl",
+      "sha256": "1191652f45e9e2bfff97de7e437afed0a375b849d4b4d2beb5198dd56f4ede57"
+    },
+    "validation": {
+      "path": "data/processed/simple_stories_32mb/validation.jsonl",
+      "sha256": "189f0722ba5de51e30ead9edbd1dd5b8945b6615d62a1a6fe4d733b17f521af8"
+    }
+  },
+  "counts": {
+    "train_records": 12026,
+    "train_empty_or_short": 0,
+    "validation_records": 216,
+    "validation_empty_or_short": 0
+  },
+  "characters": {
+    "train_characters": 18426824,
+    "validation_characters": 338057
+  },
+  "language_record_counts": {
+    "train": {
+      "english": 6013,
+      "hindi": 6013
+    },
+    "validation": {
+      "english": 108,
+      "hindi": 108
+    }
+  },
+  "missing_provenance_records": {},
+  "cross_split_exact_duplicate_count": 0,
+  "cross_split_group_leakage_count": 0,
+  "near_duplicate_candidate_count_capped": 0,
+  "near_duplicate_candidates": [],
+  "near_duplicate_records_sampled": 10000,
+  "near_duplicate_method": "64-bit SimHash over up to 128 evenly sampled normalized character 5-grams per record; candidate signal only, manual review recommended",
+  "passed": true
+}

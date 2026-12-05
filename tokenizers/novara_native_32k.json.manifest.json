@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "format": "novara-byte-bpe-v2",
+  "tokenizer": "tokenizers/novara_native_32k.json",
+  "tokenizer_sha256": "e764a1a10e39799b5691e23e1055a04005b859f29e6a0e2642c119e9de3304e1",
+  "requested_vocab_size": 32000,
+  "actual_vocab_size": 32000,
+  "exact_vocab_match": true,
+  "min_frequency": 2,
+  "special_tokens": {
+    "pad": 0,
+    "unk": 1,
+    "bos": 2,
+    "eos": 3,
+    "sep": 4,
+    "user": 5,
+    "assistant": 6
+  },
+  "inputs": [
+    {
+      "path": "data/processed/indiccorp_v2_sample/train.jsonl",
+      "bytes": 89845789,
+      "sha256": "9cfa04a5125f89826158c06445a15ae9e6d69016adadef99802ea55127f6834d"
+    },
+    {
+      "path": "data/processed/simple_stories_32mb/train.jsonl",
+      "bytes": 36557417,
+      "sha256": "90e36fd1862d19c55e6beafb5d38f2a102f4fe819fa55f3f98849c0c7976f8a3"
+    },
+    {
+      "path": "data/tokenizer_corpus/hinglish_code_seed.jsonl",
+      "bytes": 230180,
+      "sha256": "622a5cef0b408e5bb4852562235aa37c2bdb6e7987cd314b5d5f3d8834110707"
+    }
+  ],
+  "source_manifests": [
+    {
+      "path": "data/sources.json",
+      "sha256": "fb3512d947f981d110b466a20a5bad3305827c2adedcd743878ca42a402703ce"
+    },
+    {
+      "path": "docs/reports/stage11_indiccorp_v2_audit.json",
+      "sha256": "cc97b8bf664cdc209148c496c0332469917691722c47f105a65d03af9d3e2f0f"
+    },
+    {
+      "path": "data/processed/indiccorp_v2_sample/dataset_manifest.json",
+      "sha256": "98dabdfc6479a63919b37400f1e265c6d26bc7d56ac0a6423918ed9fe6044a0e"
+    },
+    {
+      "path": "data/processed/simple_stories_32mb/dataset_manifest.json",
+      "sha256": "bcdee869dfc4c77486762a4bc11aeb33fa0b62865c163f82d7bbad436b43f751"
+    }
+  ],
+  "fields": "NOVARA multilingual and code defaults",
+  "training_records": 95217,
+  "field_record_counts": {
+    "text": 95217
+  },
+  "unicode_script_character_counts": {
+    "Arabic": 2595499,
+    "Bengali": 3783219,
+    "Devanagari": 10889331,
+    "Gujarati": 1865962,
+    "Gurmukhi": 1838650,
+    "Kannada": 1874949,
+    "Latin": 7343052,
+    "Malayalam": 1890242,
+    "Other": 1207028,
+    "Tamil": 1894802,
+    "Telugu": 1876717
+  },
+  "pretokenization": "unicode-word-punctuation-whitespace-v1",
+  "normalization": "NFC-control-filter-v1",
+  "model_config": "configs/novara-base-42m.json"
+}

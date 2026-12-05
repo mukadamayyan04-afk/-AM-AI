@@ -1,0 +1,40 @@
+{
+  "schema_version": 2,
+  "tokenizer": "tokenizers/novara_tokenizer_32k.json",
+  "tokenizer_sha256": "d5d7ae3c6a84db70c13c4cec950bee18d6602e10f8802e097190f12e032526f5",
+  "requested_vocab_size": 32000,
+  "actual_vocab_size": 32000,
+  "exact_vocab_match": true,
+  "min_frequency": 2,
+  "special_tokens": {
+    "pad": 0,
+    "unk": 1,
+    "bos": 2,
+    "eos": 3,
+    "sep": 4,
+    "user": 5,
+    "assistant": 6
+  },
+  "inputs": [
+    {
+      "path": "data/processed/indiccorp_v2_sample/train.jsonl",
+      "bytes": 89845789,
+      "sha256": "9cfa04a5125f89826158c06445a15ae9e6d69016adadef99802ea55127f6834d"
+    },
+    {
+      "path": "data/processed/simple_stories_32mb/train.jsonl",
+      "bytes": 34740486,
+      "sha256": "91c11bad1c59fb0fd0db867188d234d1b940e920afdbb12e8cdc4ab909554be9"
+    }
+  ],
+  "source_manifests": [
+    {
+      "path": "docs/reports/stage11_indiccorp_v2_audit.json",
+      "sha256": "cc97b8bf664cdc209148c496c0332469917691722c47f105a65d03af9d3e2f0f"
+    },
+    {
+      "path": "data/sources.json",
+      "sha256": "9ac1762a159f4c0fb166644e0c4a03580d86adf0b8e0b8e9c54d47b1b61dad86"
+    }
+  ]
+}

@@ -1,0 +1,282 @@
+{
+  "schema_version": 2,
+  "policy": "Track immutable revisions, dataset-card license declarations, source provenance, and training suitability separately. A repository license label does not establish rights in third-party underlying text.",
+  "sources": [
+    {
+      "id": "ai4bharat-sangraha",
+      "name": "Sangraha — AI4Bharat",
+      "url": "https://huggingface.co/datasets/ai4bharat/sangraha",
+      "revision": "8b813c3f62d37b2fa174d68c31e8b35ae2fe85e8",
+      "languages": [
+        "Assamese",
+        "Bengali",
+        "Gujarati",
+        "English",
+        "Hindi",
+        "Kannada",
+        "Kashmiri",
+        "Malayalam",
+        "Marathi",
+        "Nepali",
+        "Odia",
+        "Punjabi",
+        "Sanskrit",
+        "Sindhi",
+        "Tamil",
+        "Telugu",
+        "Urdu"
+      ],
+      "license": "CC-BY-4.0 declared in the official Hugging Face dataset card; preserve required attribution and verify component/source obligations",
+      "dataset_card_components": {
+        "verified": "Human-verified website text, OCR-extracted Indic PDFs, and transcribed audio/video content; preferred initial candidate subset, still requires sample QA and source review",
+        "unverified": "Perplexity-filtered data from existing multilingual corpora; keep excluded until upstream source terms and quality are reviewed",
+        "synthetic": "English Wikimedia translated into Indic languages and transliterated variants; keep separate from naturally authored text and evaluate translation artifacts"
+      },
+      "api_metadata_languages": [
+        "as",
+        "bn",
+        "gu",
+        "en",
+        "hi",
+        "kn",
+        "ks",
+        "ml",
+        "mr",
+        "ne",
+        "or",
+        "pa",
+        "sa",
+        "sd",
+        "ta",
+        "te",
+        "ur"
+      ],
+      "intake_plan": {
+        "initial_config": "verified",
+        "target_splits": [
+          "eng",
+          "hin",
+          "mar",
+          "guj",
+          "ben",
+          "tam",
+          "tel",
+          "kan",
+          "mal",
+          "pan",
+          "urd"
+        ],
+        "method": "datasets-server rows API was tested but rejected this split: 966,129,016-byte scan exceeded the 300,000,000-byte API limit; use immutable revision-addressed Parquet files with a range-capable reader for any future sample",
+        "source_revision_pinned": false
+      },
+      "status": "blocked_for_current_intake; official dataset card reviewed; no Sangraha records imported",
+      "caveat": "The dataset card describes 251B tokens across 22 Indic languages and English and declares CC-BY-4.0. Component-specific origin and attribution still need review. Do not merge verified, unverified and synthetic components into one undifferentiated corpus. The datasets-server rows endpoint does not accept a revision selector; the intake script checks that the Hub head remains unchanged before writing, but this is weaker than downloading immutable revision-addressed files. The rows API attempt failed with a 422 scan-size limit (about 966 MB attempted versus 300 MB allowed), and first-rows returned 500; no records were retained from this source."
+    },
+    {
+      "id": "simple-stories-eng-hin",
+      "name": "Simple-Stories-Eng-Hin",
+      "url": "https://huggingface.co/datasets/SmallScale/Simple-Stories-Eng-Hin",
+      "revision": "ddaf1f20ae85a6d72adcc1b32e14f98ab4c13a0a",
+      "languages": [
+        "English",
+        "Hindi"
+      ],
+      "fields": [
+        "english",
+        "hindi"
+      ],
+      "license": "MIT declared in the dataset README and Hugging Face metadata",
+      "dataset_card_claims": {
+        "rows": 1720000,
+        "asset_size_bytes": 9376737181,
+        "content_type": "synthetic/simple stories",
+        "hindi_relation": "Hindi text is described as a translation of English text"
+      },
+      "intake": {
+        "method": "HTTP Range request against the immutable revision",
+        "bytes_downloaded": 33554432,
+        "complete_jsonl_rows": 6121,
+        "processed_language_records": 12242,
+        "train_records": 11676,
+        "validation_records": 566
+      },
+      "caveat": "The README does not provide independent generation provenance or detailed source lineage. Treat this as a narrow pilot corpus, not a fully provenance-audited general-purpose pretraining corpus. The 32 MiB prefix is not the full dataset.",
+      "status": "bounded_pilot_imported; not sufficient alone for general foundation-model pretraining"
+    },
+    {
+      "id": "ai4bharat-bpcc",
+      "name": "Bharat Parallel Corpus Collection (BPCC)",
+      "url": "https://huggingface.co/datasets/ai4bharat/BPCC",
+      "languages": [
+        "English",
+        "Hindi",
+        "other scheduled Indic languages"
+      ],
+      "license": "Component-specific; review component and underlying source rights before ingest",
+      "approved_components": [
+        "BPCC-Mined packaging",
+        "existing seed corpora packaging",
+        "BPCC-BT packaging"
+      ],
+      "conditional_components": [
+        "BPCC-H-Wiki",
+        "BPCC-H-Daily"
+      ],
+      "excluded_components": [
+        "IN22 evaluation sets must remain evaluation-only"
+      ],
+      "caveat": "Publisher notes it does not own all underlying text. Packaging license does not automatically clear source-level copyright.",
+      "status": "metadata_candidate; gated/raw file access unavailable in current project sandbox; not imported"
+    },
+    {
+      "id": "indic-hplt-v2-community-mirror",
+      "name": "Indic HPLT v2 community mirror",
+      "url": "https://huggingface.co/datasets/ashtok897/indic-hplt-v2",
+      "languages": [
+        "English",
+        "Hindi",
+        "and other Indic languages"
+      ],
+      "license": "Unverified",
+      "status": "blocked_pending_license_verification"
+    },
+    {
+      "id": "ai4bharat-indiccorp-v2",
+      "name": "IndicCorp v2",
+      "url": "https://huggingface.co/datasets/ai4bharat/IndicCorpV2",
+      "revision": "2d7285e6ce14fdb3fb2449c9f89427b9f582ac3f",
+      "languages": [
+        "Assamese",
+        "Bengali",
+        "Bodo",
+        "Dogri",
+        "Goan Konkani",
+        "Gujarati",
+        "Hindi",
+        "Kannada",
+        "Kashmiri",
+        "Maithili",
+        "Malayalam",
+        "Marathi",
+        "Manipuri",
+        "Nepali",
+        "Odia",
+        "Punjabi",
+        "Sanskrit",
+        "Sindhi",
+        "Tamil",
+        "Telugu",
+        "Urdu",
+        "Khasi",
+        "Santali"
+      ],
+      "paper_claims": {
+        "languages": 24,
+        "tokens": 20900000000
+      },
+      "repository_total_bytes": 275000000000,
+      "license": "CC0-1.0 declared in dataset README for datasets created as part of the work",
+      "intake_plan": {
+        "languages_sampled": [
+          "Assamese",
+          "Bengali",
+          "Gujarati",
+          "Hindi",
+          "Kannada",
+          "Malayalam",
+          "Marathi",
+          "Punjabi",
+          "Tamil",
+          "Telugu",
+          "Urdu"
+        ],
+        "method": "three evenly spaced HTTP byte ranges per language file",
+        "bytes_per_range": 2097152,
+        "full_dataset_downloaded": false
+      },
+      "caveat": "CC0 is the publisher declaration; it does not independently resolve every underlying source item right. Sample is bounded and not a representative full-corpus mirror. A larger bounded sample was reacquired at the immutable revision; it is still a sample, and publisher CC0 declaration does not independently establish every underlying source item right.",
+      "status": "bounded_multilingual_sample_imported_and_audited; full corpus not downloaded",
+      "intake": {
+        "sampled_languages": 11,
+        "bytes_per_range": 2097152,
+        "ranges_per_language": 3,
+        "raw_records": 81900,
+        "prepared_records": 83550,
+        "train_records": 81911,
+        "validation_records": 1639,
+        "deduplicated_records": 7,
+        "short_records_filtered": 346,
+        "full_dataset_downloaded": false,
+        "audit_path": "data/processed/indiccorp_v2_sample/stage11_audit.json"
+      },
+      "latest_intake": {
+        "revision": "2d7285e6ce14fdb3fb2449c9f89427b9f582ac3f",
+        "sampling_method": "deterministic evenly spaced HTTP byte ranges from immutable revision URLs",
+        "bytes_per_range": 4194304,
+        "ranges_per_language": 5,
+        "languages": [
+          "Assamese",
+          "Bengali",
+          "Gujarati",
+          "Hindi",
+          "Kannada",
+          "Malayalam",
+          "Marathi",
+          "Punjabi",
+          "Tamil",
+          "Telugu",
+          "Urdu"
+        ],
+        "raw_records": 275089,
+        "raw_utf8_text_bytes": 226331762,
+        "prepared_train_records": 275901,
+        "prepared_validation_records": 5591,
+        "exact_duplicates_removed": 36,
+        "short_records_filtered": 1590,
+        "long_documents_split": 44,
+        "email_url_phone_redactions": 1956,
+        "audit": {
+          "passed": true,
+          "cross_split_exact_duplicates": 0,
+          "group_leakage": 0,
+          "missing_provenance_records": 0,
+          "near_duplicate_candidates": 1,
+          "near_duplicate_sampled_records": 10000
+        },
+        "raw_output": "data/raw/indiccorp_v2_sample_4m_x5.jsonl",
+        "prepared_output": "data/processed/indiccorp_v2_sample_4m_x5",
+        "intake_report": "docs/reports/indiccorp_v2_sample_4m_x5_intake.json",
+        "quality_audit_report": "docs/reports/indiccorp_v2_sample_4m_x5_quality_audit.json",
+        "status": "larger_bounded_sample_reacquired_and_audited; still not a full or legally cleared corpus",
+        "tokenization": {
+          "tokenizer": "tokenizers/novara_native_32k.json",
+          "tokenizer_sha256": "e764a1a10e39799b5691e23e1055a04005b859f29e6a0e2642c119e9de3304e1",
+          "vocab_size": 32000,
+          "train_tokens": 69302038,
+          "validation_tokens": 1389777,
+          "max_token_id": 31999,
+          "train_stream_sha256": "5882470e1f40783e725ff83f40ed19acdc3181758f2f11d6bcb1957349243af8",
+          "validation_stream_sha256": "e6c5d6a6bdcf4c56a342e7af1dc7c432b1c24e0189ceb005c45f1ce92616d54e",
+          "token_stream_batch_test": "passed"
+        },
+        "coverage_caveat": "No English data in this IndicCorp sample; 69.3M training tokens is a small pilot and not enough for a robust 42M base model."
+      }
+    },
+    {
+      "id": "novara-authored-hinglish-code-seed",
+      "name": "NOVARA-authored tokenizer-only Hinglish and code seed",
+      "languages": [
+        "Roman Hinglish",
+        "Programming language syntax"
+      ],
+      "fields": [
+        "text",
+        "language",
+        "domain"
+      ],
+      "license": "Original project-authored synthetic examples; no third-party text included",
+      "status": "tokenizer_only_seed; excluded from language-model pretraining unless separately reviewed",
+      "caveat": "Small authored seed to improve tokenizer coverage for Roman Hinglish and common programming syntax; not representative natural-language training data."
+    }
+  ]
+}

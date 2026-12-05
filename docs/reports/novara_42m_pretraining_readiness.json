@@ -1,0 +1,91 @@
+{
+  "status": "validated",
+  "model": {
+    "model_name": "AM NOVARA Base 42M",
+    "vocab_size": 32000,
+    "max_seq_len": 2048,
+    "d_model": 512,
+    "n_layers": 8,
+    "n_heads": 8,
+    "mlp_hidden_dim": 1376,
+    "dropout": 0.0,
+    "rope_theta": 10000.0,
+    "tie_embeddings": true,
+    "bias": false
+  },
+  "parameter_count": 41689600,
+  "tokenizer": {
+    "format": "novara-byte-bpe-v2",
+    "sha256": "e764a1a10e39799b5691e23e1055a04005b859f29e6a0e2642c119e9de3304e1",
+    "vocab_size": 32000,
+    "special_token_ids": {
+      "pad": 0,
+      "unk": 1,
+      "bos": 2,
+      "eos": 3,
+      "sep": 4,
+      "user": 5,
+      "assistant": 6
+    }
+  },
+  "dataset": {
+    "manifest": "data/processed/indiccorp_v2_sample_4m_x5/dataset_manifest.json",
+    "source_id": "ai4bharat/IndicCorpV2",
+    "source_revision": "2d7285e6ce14fdb3fb2449c9f89427b9f582ac3f",
+    "license_declaration": "CC0-1.0 (declared by dataset publisher)",
+    "train_sha256": "0d724e1b4ebf58db048b2791836c20917d22efcc9f618f182883ee9f01388476",
+    "validation_sha256": "4c6a63d5661c895754d65356396af951afec4766ac0c57e623d814d5fc918ab5",
+    "counts": {
+      "seen": 275089,
+      "kept": 281492,
+      "duplicates": 36,
+      "too_short": 1590,
+      "low_quality": 1,
+      "long_docs_split": 44,
+      "train_records": 275901,
+      "validation_records": 5591
+    }
+  },
+  "split_audit": {
+    "passed": true,
+    "cross_split_exact_duplicate_count": 0,
+    "cross_split_group_leakage_count": 0,
+    "missing_provenance_records": {}
+  },
+  "hardware": {
+    "python": "3.11.2",
+    "pytorch": "2.15.0+cpu",
+    "cuda_available": false,
+    "cuda_version": null,
+    "devices": []
+  },
+  "require_cuda": false,
+  "pilot_corpus_override": true,
+  "output_dir": "runs/novara-base-42m",
+  "token_streams": {
+    "train": {
+      "path": "data/encoded/indiccorp_v2_sample_4m_x5/train.uint32",
+      "token_count": 69302038,
+      "sha256": "5882470e1f40783e725ff83f40ed19acdc3181758f2f11d6bcb1957349243af8",
+      "bytes": 277208152,
+      "max_token_id": 31999
+    },
+    "validation": {
+      "path": "data/encoded/indiccorp_v2_sample_4m_x5/validation.uint32",
+      "token_count": 1389777,
+      "sha256": "e6c5d6a6bdcf4c56a342e7af1dc7c432b1c24e0189ceb005c45f1ce92616d54e",
+      "bytes": 5559108,
+      "max_token_id": 31998
+    },
+    "batch_test": "passed: train [2,128], validation [1,128]"
+  },
+  "training_tokens": 69302038,
+  "validation_tokens": 1389777,
+  "total_tokens_including_validation": 70691815,
+  "training_tokens_per_parameter": 1.6623,
+  "twenty_tokens_per_parameter_heuristic": 833792000,
+  "gap_to_20x_heuristic": 764489962,
+  "coverage_note": "This IndicCorp sample contains 11 Indic languages and no English; add reviewed English/Roman-Hinglish/code sources before broad multilingual pretraining.",
+  "training_started": false,
+  "validation_mode": "readiness-only; pilot corpus override acknowledged; no optimizer steps executed"
+}
