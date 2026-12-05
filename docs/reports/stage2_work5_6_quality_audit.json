@@ -1,0 +1,342 @@
+{
+  "schema_version": 1,
+  "audit_date": "2026-12-05",
+  "scope": "All JSONL files under data/raw/stage2_work3_4; this does not include the unavailable git-ignored IndicCorp prepared sample.",
+  "candidate_records": 19043,
+  "source_counts": {
+    "razhan-code-valid-permissive-license-sample": 500,
+    "common-pile-project-gutenberg-candidate": 79,
+    "lingoiitgn-hinge-human-generated": 4795,
+    "lingoiitgn-phinc": 13669
+  },
+  "language_counts": {
+    "python": 500,
+    "en": 79,
+    "roman_hinglish": 18464
+  },
+  "quality": {
+    "records": 19043,
+    "characters": 23804797,
+    "under_20_chars": 231,
+    "over_100k_chars": 70,
+    "replacement_char_records": 1,
+    "control_char_records": 1
+  },
+  "privacy_pattern_matches_in_text": {
+    "email": 81,
+    "url": 435,
+    "long_digit_sequence": 148,
+    "social_handle": 1601
+  },
+  "privacy_pattern_matches_by_source": {
+    "razhan-code-valid-permissive-license-sample": {
+      "email": 81,
+      "url": 430,
+      "long_digit_sequence": 148,
+      "social_handle": 1601
+    },
+    "common-pile-project-gutenberg-candidate": {
+      "email": 0,
+      "url": 5,
+      "long_digit_sequence": 0,
+      "social_handle": 0
+    },
+    "lingoiitgn-hinge-human-generated": {
+      "email": 0,
+      "url": 0,
+      "long_digit_sequence": 0,
+      "social_handle": 0
+    },
+    "lingoiitgn-phinc": {
+      "email": 0,
+      "url": 0,
+      "long_digit_sequence": 0,
+      "social_handle": 0
+    }
+  },
+  "quality_flags_by_source": {
+    "razhan-code-valid-permissive-license-sample": {
+      "under_20_chars": 0,
+      "over_100k_chars": 2,
+      "replacement_char_records": 1,
+      "control_char_records": 1
+    },
+    "common-pile-project-gutenberg-candidate": {
+      "under_20_chars": 0,
+      "over_100k_chars": 68,
+      "replacement_char_records": 0,
+      "control_char_records": 0
+    },
+    "lingoiitgn-hinge-human-generated": {
+      "under_20_chars": 5,
+      "over_100k_chars": 0,
+      "replacement_char_records": 0,
+      "control_char_records": 0
+    },
+    "lingoiitgn-phinc": {
+      "under_20_chars": 226,
+      "over_100k_chars": 0,
+      "replacement_char_records": 0,
+      "control_char_records": 0
+    }
+  },
+  "exact_duplicate_groups_after_NFC_casefold_whitespace_normalization": 15,
+  "exact_duplicate_excess_records": 17,
+  "cross_source_exact_duplicate_groups": 0,
+  "exact_duplicate_group_examples": [
+    [
+      {
+        "file": "phinc_hinglish.jsonl",
+        "row": 247,
+        "source_id": "lingoiitgn-phinc",
+        "text_sha256": "54cf01d11cb111f0a8fedd5d232ffcbc54183358d63d2e044d79a75818bad696"
+      },
+      {
+        "file": "phinc_hinglish.jsonl",
+        "row": 12139,
+        "source_id": "lingoiitgn-phinc",
+        "text_sha256": "4499d29a7db9209b99d1dcc7864af04fbd8dd07da9a436a0c8ac1999f1324c98"
+      }
+    ],
+    [
+      {
+        "file": "phinc_hinglish.jsonl",
+        "row": 427,
+        "source_id": "lingoiitgn-phinc",
+        "text_sha256": "cc76b8578221c9b263ecc3d6f4b7571abe90d66b8810cc113b2dfbf67ee47672"
+      },
+      {
+        "file": "phinc_hinglish.jsonl",
+        "row": 3181,
+        "source_id": "lingoiitgn-phinc",
+        "text_sha256": "fc47af4228a217254046c83bb248f81f771d5d12eea49715f8570fedb6a2f4ff"
+      }
+    ],
+    [
+      {
+        "file": "phinc_hinglish.jsonl",
+        "row": 682,
+        "source_id": "lingoiitgn-phinc",
+        "text_sha256": "ac8ea41c1f77df5b5119eea8fbb51e595d06657a04474c18bb0043d367025ad7"
+      },
+      {
+        "file": "phinc_hinglish.jsonl",
+        "row": 5365,
+        "source_id": "lingoiitgn-phinc",
+        "text_sha256": "8d0dabca5f36a91da72d4fcf32ab23d7d939cbbad675cebee0c880cda459c167"
+      }
+    ],
+    [
+      {
+        "file": "phinc_hinglish.jsonl",
+        "row": 1020,
+        "source_id": "lingoiitgn-phinc",
+        "text_sha256": "d7e014cfd59220b18d387b2d5704776a22cfaca48951d8748659226f6e155da1"
+      },
+      {
+        "file": "phinc_hinglish.jsonl",
+        "row": 3799,
+        "source_id": "lingoiitgn-phinc",
+        "text_sha256": "d3d2c0c7d32ed4161b131e098cb6eed83dec6f38e73e1b43c8901e21fca3b418"
+      }
+    ],
+    [
+      {
+        "file": "phinc_hinglish.jsonl",
+        "row": 1098,
+        "source_id": "lingoiitgn-phinc",
+        "text_sha256": "95208e4a09b5f5eb9871a37c19c91459d76d6dfa7e4c075ed33a7bec73006b8a"
+      },
+      {
+        "file": "phinc_hinglish.jsonl",
+        "row": 1300,
+        "source_id": "lingoiitgn-phinc",
+        "text_sha256": "864eeb4a67c866cb548d2394ecc7e7b01d481c5244b72b91a66768f5690c57b1"
+      }
+    ],
+    [
+      {
+        "file": "phinc_hinglish.jsonl",
+        "row": 1519,
+        "source_id": "lingoiitgn-phinc",
+        "text_sha256": "893c70c82f6f633948148f05d5097efdbed54055f1b57842be2f7cb2e819e993"
+      },
+      {
+        "file": "phinc_hinglish.jsonl",
+        "row": 2546,
+        "source_id": "lingoiitgn-phinc",
+        "text_sha256": "2140a26c8ad18c2e3ea5e3b02b395616d7616e02c6650eee8da8ca12bf8518c4"
+      },
+      {
+        "file": "phinc_hinglish.jsonl",
+        "row": 10292,
+        "source_id": "lingoiitgn-phinc",
+        "text_sha256": "dffd8535bf07f6c09d9c59a5783a496b9b3cc8e9bccf74800db1c6ac5f92cee5"
+      },
+      {
+        "file": "phinc_hinglish.jsonl",
+        "row": 11487,
+        "source_id": "lingoiitgn-phinc",
+        "text_sha256": "a2755752a889cce6201d9cd73fc67a2654387018b63d335ab8655444fe2c8603"
+      }
+    ],
+    [
+      {
+        "file": "phinc_hinglish.jsonl",
+        "row": 1805,
+        "source_id": "lingoiitgn-phinc",
+        "text_sha256": "464b52ca4a353baa8ca0880fbfad83ae97cf33b6813aaa0216d2d05e89b9d196"
+      },
+      {
+        "file": "phinc_hinglish.jsonl",
+        "row": 2078,
+        "source_id": "lingoiitgn-phinc",
+        "text_sha256": "abe8e75d005a72f9186716eacf89f8d0eb1939431a4a711ed8e0316c4724706e"
+      }
+    ],
+    [
+      {
+        "file": "phinc_hinglish.jsonl",
+        "row": 2313,
+        "source_id": "lingoiitgn-phinc",
+        "text_sha256": "92445bb4e16a491176b8fbcc85c1bbee1b185550ef82a5545b700d4d5a3f53d2"
+      },
+      {
+        "file": "phinc_hinglish.jsonl",
+        "row": 9514,
+        "source_id": "lingoiitgn-phinc",
+        "text_sha256": "09e5192361dc515c822253616fe18ae109752a88335c9aa90b88ec6608e9b8cc"
+      }
+    ],
+    [
+      {
+        "file": "phinc_hinglish.jsonl",
+        "row": 3087,
+        "source_id": "lingoiitgn-phinc",
+        "text_sha256": "7c05b1a12fc29a9b7497adf3495399ec54ed22b9c3c86045bdeb4402282144f1"
+      },
+      {
+        "file": "phinc_hinglish.jsonl",
+        "row": 9268,
+        "source_id": "lingoiitgn-phinc",
+        "text_sha256": "74ec687cea2c4f4dedc8b55e351a5cc43c0b1d66625dd060a9306496941895fe"
+      }
+    ],
+    [
+      {
+        "file": "phinc_hinglish.jsonl",
+        "row": 3250,
+        "source_id": "lingoiitgn-phinc",
+        "text_sha256": "be30573b82f4aca026190c4f359ec33c1dbdd84b2caaab24ebfdc8e8986b7641"
+      },
+      {
+        "file": "phinc_hinglish.jsonl",
+        "row": 3643,
+        "source_id": "lingoiitgn-phinc",
+        "text_sha256": "2e2f22305f42ac792d182375355565f5308f251a785a0d5e2d457203b5c8341d"
+      }
+    ],
+    [
+      {
+        "file": "phinc_hinglish.jsonl",
+        "row": 3877,
+        "source_id": "lingoiitgn-phinc",
+        "text_sha256": "6d592744d605031b254f8c71b4ee6297c80e2cb6c880b3e544401d079ced50a7"
+      },
+      {
+        "file": "phinc_hinglish.jsonl",
+        "row": 7070,
+        "source_id": "lingoiitgn-phinc",
+        "text_sha256": "27b88b05f149714758860b081100743da1b409339ba4a617c71e5dd5251f5ae3"
+      }
+    ],
+    [
+      {
+        "file": "phinc_hinglish.jsonl",
+        "row": 3888,
+        "source_id": "lingoiitgn-phinc",
+        "text_sha256": "85c83e82990177d6c5580bd940c80ce8aab9459e97bd7642c416aa6f63d954fc"
+      },
+      {
+        "file": "phinc_hinglish.jsonl",
+        "row": 5042,
+        "source_id": "lingoiitgn-phinc",
+        "text_sha256": "b941e47b0f82e9df398cd12bc272daad23552986a54d399932b78085db4a8d65"
+      }
+    ],
+    [
+      {
+        "file": "phinc_hinglish.jsonl",
+        "row": 4048,
+        "source_id": "lingoiitgn-phinc",
+        "text_sha256": "455b3ba161648f4f86a34bbafa6dee23689557af40dc8537aed006591ace6c0b"
+      },
+      {
+        "file": "phinc_hinglish.jsonl",
+        "row": 12123,
+        "source_id": "lingoiitgn-phinc",
+        "text_sha256": "c66d688b9071eee547460adcf4a85c0aa8fcab6931319a5f50e529bfc2d8ad64"
+      }
+    ],
+    [
+      {
+        "file": "phinc_hinglish.jsonl",
+        "row": 5557,
+        "source_id": "lingoiitgn-phinc",
+        "text_sha256": "e59180069bb2ffba3f73487a06ffd727d2601ccfdece6be53dfe1a5899a769a5"
+      },
+      {
+        "file": "phinc_hinglish.jsonl",
+        "row": 8974,
+        "source_id": "lingoiitgn-phinc",
+        "text_sha256": "7dc6b1dcf96fee3121081109c299115092c6ef954c7948e624604e68b081c2d4"
+      }
+    ],
+    [
+      {
+        "file": "phinc_hinglish.jsonl",
+        "row": 6393,
+        "source_id": "lingoiitgn-phinc",
+        "text_sha256": "9dfdce4fb4128a23411929377339329cff047830a8862f251a60afe94bdfbe69"
+      },
+      {
+        "file": "phinc_hinglish.jsonl",
+        "row": 13414,
+        "source_id": "lingoiitgn-phinc",
+        "text_sha256": "25742421d6573ae85a817b75022accd74c38deedc5f7272fe64305a18ffb2d56"
+      }
+    ]
+  ],
+  "exact_duplicate_policy": "NFC + casefold + whitespace normalization; deterministic keep-first derivative is still quarantined; originals remain unchanged",
+  "exact_duplicate_decisions_path": "data/processed/final_corpus_v0.1.0/exact_duplicate_decisions.json",
+  "exact_duplicate_decisions_sha256": "d943b72ba14e554120eaf184961a874ab3b1d5ece69ec5392e30072a6a969103",
+  "near_duplicate": {
+    "method": "64-bit SimHash over up to 128 evenly spaced normalized character 5-grams; LSH 4x16-bit bands; Hamming threshold <=3 followed by sampled 5-gram Jaccard >=0.80 and length-ratio >=0.50",
+    "sampled_records": 10000,
+    "candidate_pairs_capped": 0,
+    "candidate_pairs": [],
+    "limitation": "Near-duplicate detection is approximate and sample-bounded; candidates require manual review."
+  },
+  "python_code_syntax": {
+    "ast_parse_success": 422,
+    "ast_parse_failure": 78
+  },
+  "provenance_missing_records": 0,
+  "invalid_records": [],
+  "benchmark_contamination": "not_run_no_evaluation_manifest_available_in_current_workspace",
+  "train_validation_leakage": "not_applicable_no_training_or_validation_records_admitted",
+  "work5": {
+    "status": "blocked_no_approved_sources",
+    "approved_records": 0,
+    "quarantined_records": 19043
+  },
+  "work6_technical_audit_status": "completed_with_limitations",
+  "limitations": [
+    "Only the four Work 3+4 candidate JSONL files currently present in the workspace were audited.",
+    "The IndicCorp prepared data files are git-ignored and are not present in this workspace snapshot; prior IndicCorp audit reports were not re-run.",
+    "No source-level legal clearance is provided by this technical audit.",
+    "Pattern matching is not a complete PII or privacy audit.",
+    "No benchmark contamination test was possible because no evaluation-set manifest was available.",
+    "Near-duplicate search is approximate and bounded to the configured deterministic sample."
+  ]
+}
