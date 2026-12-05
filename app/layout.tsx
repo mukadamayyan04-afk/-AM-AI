@@ -1,4 +1,3 @@
-import { ProductosInspectorLoader } from "./productos-inspector-loader";
 import Script from "next/script";
 import type { Metadata } from "next";
 
@@ -27,7 +26,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Script src="/productos-canvas-height.js" strategy="afterInteractive" />
         <Script src="/productos-error-overlay.js" strategy="afterInteractive" />
         <Script src="/productos-screenshot.js" strategy="afterInteractive" />
-        <ProductosInspectorLoader />
       </body>
     </html>
   );
