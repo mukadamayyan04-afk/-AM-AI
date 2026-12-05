@@ -54,3 +54,39 @@
 - This CI result verifies software tests only. It does not verify learned capability or GPU training.
 
 **Mega Stage 8 status: IN PROGRESS.**
+
+
+## Combined software-foundation push — 2026-12-05
+
+Additional implementation committed directly to `main`:
+
+- `src/novara/inference/memory.py`: explicit opt-in SQLite memory with per-user namespace, bounded values, list/get/update/delete/clear operations. No automatic capture or cloud sync.
+- `src/novara/inference/retrieval.py`: bounded local lexical retrieval with source metadata and explicit untrusted-evidence delimiters. This is lexical retrieval, not embeddings or semantic search.
+- `src/novara/inference/generation.py`: shared generation-parameter validation. These validated settings are not yet wired into the model sampler.
+- `src/novara/inference/code_support.py`: bounded structured coding prompt builder; no code execution.
+- `docs/ANDROID_CLIENT_CONTRACT.md`: HTTP/SSE contract, Android networking guidance, auth and readiness behavior. No Android APK or device test is claimed.
+- Added focused tests for memory privacy, retrieval/source attribution, generation validation and coding prompt bounds.
+
+### Updated honest work-package state
+
+| WP | Current state |
+|---|---|
+| 1 Memory architecture | Local opt-in store implemented; integration/UI consent and end-user deletion workflow still required |
+| 2 Context management | Token-budgeted context helper implemented; focused tests exist |
+| 3 Reasoning orchestration | Existing bounded planner/tool workflow; model reasoning quality remains untrained |
+| 4 Coding support | Structured coding prompt helper implemented; code capability still requires training/evaluation |
+| 5 Multilingual readiness | Tokenizer coverage checks exist; per-language model quality remains unmeasured |
+| 6 Tool calling | Existing allowlisted deterministic tools and bounded planner; broader schema/agent integration remains |
+| 7 RAG | Local lexical retriever and source-attributed evidence formatter implemented; no vector/semantic retrieval |
+| 8 Safety controls | API/tool hardening and untrusted retrieval boundaries exist; full policy evaluation remains |
+| 9 Inference optimization | CPU INT8 path exists; KV cache/batching and measured throughput work remain |
+| 10 Generation controls | Shared parameter validator added; sampler integration, stop-sequence handling and seeded determinism remain |
+| 11 API completion | Existing FastAPI API and SSE path; structured messages and full integration tests remain |
+| 12 Android integration | Client contract documented; native Android client and device/network tests remain |
+| 13 Benchmark expansion | Starter benchmark/evaluators exist; broad held-out code/multilingual/regression datasets remain |
+| 14 Training diagnostics | Existing run/checkpoint reports; actual production training telemetry cannot be verified without training |
+| 15 Docs and packaging | Android contract and existing export/registry docs; release bundle and install verification remain |
+
+**CI status for this push:** pending at the time of this tracker update. The latest readiness gate must remain `not_ready` until genuine data review/rights approval, GPU training, trained checkpoints and release evaluation exist.
+
+**Not closable from repository code alone:** 314 qualified human duplicate-review sign-offs, publisher/source-owner rights permissions, and actual GPU pretraining/SFT runs. These are explicitly not marked complete.
