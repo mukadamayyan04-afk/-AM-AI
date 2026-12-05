@@ -87,6 +87,6 @@ Additional implementation committed directly to `main`:
 | 14 Training diagnostics | Existing run/checkpoint reports; actual production training telemetry cannot be verified without training |
 | 15 Docs and packaging | Android contract and existing export/registry docs; release bundle and install verification remain |
 
-**CI status for this push:** pending at the time of this tracker update. The latest readiness gate must remain `not_ready` until genuine data review/rights approval, GPU training, trained checkpoints and release evaluation exist.
+**CI verification for the combined software push:** GitHub Actions run [47513886385](https://github.com/mukadamayyan04-afk/-AM-AI/actions/runs/47513886385), tested commit `17c489e45f87da1fde913c194bfd8e7f88188b09`, completed successfully. Full suite: **160 passed, 0 failed**; compile and readiness snapshot steps also succeeded. Artifact digest: `sha256:a594b872440b654484cefc1900438258fb5dd9021c52df7bde4a07d901b885dc`. The tracker-only commit is later and does not alter the tested code. The readiness gate must remain `not_ready` until genuine data review/rights approval, GPU training, trained checkpoints and release evaluation exist.
 
 **Not closable from repository code alone:** 314 qualified human duplicate-review sign-offs, publisher/source-owner rights permissions, and actual GPU pretraining/SFT runs. These are explicitly not marked complete.
