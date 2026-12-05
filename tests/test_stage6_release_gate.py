@@ -1,0 +1,26 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from novara.evaluation.release_gate import sha256_file, validate_release_manifest
+
+
+class ReleaseGateTests(unittest.TestCase):
+    def test_missing_checkpoint_fails_closed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            manifest = root / "release.json"
+            manifest.write_text(json.dumps({"schema_version": 1}), encoding="utf-8")
+            with self.assertRaises((ValueError, FileNotFoundError)):
+                validate_release_manifest(manifest)
+
+    def test_artifact_hash_helper(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "artifact.bin"
+            path.write_bytes(b"novara")
+            self.assertEqual(len(sha256_file(path)), 64)
+
+
+if __name__ == "__main__":
+    unittest.main()
