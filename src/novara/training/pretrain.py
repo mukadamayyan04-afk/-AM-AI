@@ -80,12 +80,16 @@ def validate_pretraining_inputs(config_path, tokenizer_path, train_jsonl,
             "Near-duplicate candidates require manual review before pretraining: "
             f"{audit['near_duplicate_candidate_count_capped']} candidate pairs surfaced"
         )
-    if not allow_pilot_corpus:
-        raise ValueError(
-            "The currently imported corpora are bounded research/pilot samples, not approved "
-            "for general foundation-model pretraining. Review source rights and corpus coverage; "
-            "use --allow-pilot-corpus only for a clearly labelled pilot run."
-        )
+    manifest_payload = json.loads(Path(dataset_manifest).read_text(encoding="utf-8"))
+    corpus_classification = manifest_payload.get("corpus_classification")
+    if corpus_classification == "production":
+        if manifest_payload.get("finalization_status") != "approved":
+            raise ValueError("Production corpus manifest lacks approved finalization evidence")
+    elif corpus_classification == "pilot":
+        if not allow_pilot_corpus:
+            raise ValueError("Pilot corpus blocked for base pretraining; use --allow-pilot-corpus only for a labelled pilot run")
+    else:
+        raise ValueError("Dataset manifest must be finalized as corpus_classification=production or explicitly classified pilot")
     from .preflight import inspect_training_environment
     hardware = inspect_training_environment(config)
     if require_cuda and not hardware["runtime"]["cuda_available"]:
