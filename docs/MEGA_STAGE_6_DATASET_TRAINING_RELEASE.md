@@ -1,3 +1,5 @@
+> **Superseded for execution:** The complete remaining model-readiness scope is now consolidated into [Mega Stage 7 — Model Ready](MEGA_STAGE_7_MODEL_READY.md). Stage 6 is retained as historical engineering and blocker evidence; do not treat it as a separate active stage.
+
 # AM NOVARA — Mega Stage 6: Dataset Closure, Training & Release
 
 **Started:** 2026-12-05  
