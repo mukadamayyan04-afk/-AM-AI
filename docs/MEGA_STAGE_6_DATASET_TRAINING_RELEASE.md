@@ -97,7 +97,7 @@ This is AI-assisted triage, **not qualified native-human sign-off**. No records 
 
 - Pretraining rights approvals: **0**.
 - SFT rights approvals: **0**.
-- ProductOS sandbox: Python 3.11.2; `pytest`, `numpy` and `torch` are not installed.
+- ProductOS sandbox: Python 3.11 (latest available patch; exact patch recorded in CI logs); `pytest`, `numpy` and `torch` are not installed.
 - CUDA training is unavailable in this sandbox; no training was attempted and no checkpoint/metric is claimed.
 - Full candidate adjudication still requires qualified human sign-off; the queue is not cleared.
 - Reacquired raw/prepared dataset and full-text audit remain quarantined in the ProductOS workspace under `/tmp`; no raw dataset text was committed to the public GitHub repository.
@@ -115,7 +115,7 @@ This is AI-assisted triage, **not qualified native-human sign-off**. No records 
 ## WP4 progress — reproducible CPU CI harness
 
 - Added `requirements-ci.txt` with pinned CPU-only PyTorch 2.6.0, NumPy 2.2.6 and pytest 8.3.5.
-- Added `.github/workflows/novara-tests.yml` for Python 3.11.2. It installs the pinned CPU environment, records runtime versions/CUDA availability, compiles source and tests, and runs the complete pytest suite on pushes, pull requests and manual dispatch.
+- Added `.github/workflows/novara-tests.yml` for Python 3.11 (latest available patch; exact patch recorded in CI logs). It installs the pinned CPU environment, records runtime versions/CUDA availability, compiles source and tests, and runs the complete pytest suite on pushes, pull requests and manual dispatch.
 - This is a reproducible **CPU verification** harness only. It does not provision a CUDA GPU, approve data rights, bypass dataset gates, or authorize 42M training.
 - Workflow execution result is pending; no CI pass is claimed until GitHub Actions reports success.
 - ProductOS remote sandbox execution is currently unavailable because its cycle credits are exhausted. GitHub repository updates remain available; no further shell tests were run in this turn.
