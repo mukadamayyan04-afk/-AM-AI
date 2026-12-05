@@ -1,3 +1,5 @@
+# docs/reports/dataset_source_rights_audit.md
+
 # AM NOVARA — Dataset Licensing & Source-Rights Audit
 
 Audit date: 2026-12-05  
@@ -40,6 +42,13 @@ Scope: every third-party dataset currently listed in `data/sources.json`, plus t
 - Official card: https://huggingface.co/datasets/ai4bharat/BPCC
 - Card's component license table lists CC0 for several mined/seed/back-translation packages, CC-BY-4.0 for BPCC-H-Wiki, BPCC-H-Daily and IN-22, and MIT for model checkpoints.
 - The card explicitly states that AI4Bharat does not own the extracted text and licenses the packaging. Packaging license is not underlying-text clearance.
+
+### Hinglish candidates — HinGE and PHINC
+- HinGE card: https://huggingface.co/datasets/LingoIITGN/HinGE
+- Official IITB English-Hindi corpus page: https://www.cfilt.iitb.ac.in/iitb_parallel/
+- HinGE declares CC-BY-4.0 and identifies IITB English-Hindi parallel sentences as the source. The official IITB page declares CC-BY-NC-4.0 and states that corpora compiled from other sources retain their respective licenses. Therefore the HinGE wrapper declaration does not by itself resolve upstream non-commercial and component-level obligations. Keep the retained human-generated Hinglish field quarantined pending source/derivative review.
+- PHINC card: https://huggingface.co/datasets/LingoIITGN/PHINC
+- PHINC declares CC-BY-4.0 and describes 13,738 Hinglish-English pairs as a social-media code-mixed corpus. Its card's disclaimer notes limited safety measures. Original post provenance, contributor/annotation rights, privacy and content moderation remain separate review requirements. Keep it quarantined.
 
 ### Indic HPLT v2 and upstream HPLT v3
 - Community mirror: https://huggingface.co/datasets/ashtok897/indic-hplt-v2
