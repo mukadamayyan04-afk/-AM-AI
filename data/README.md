@@ -1,5 +1,3 @@
-# data/README.md
-
 # NOVARA data intake
 
 ## Current pilot source
@@ -55,3 +53,9 @@ Prepared manifests include source/output SHA-256 hashes and split metadata. Run 
 ## Mega Stage 2 Work 3 + 4 — English, Hinglish and code candidates
 
 The bounded collection is stored in `data/raw/stage2_work3_4/` (git-ignored). It contains 79 English Public-Domain-labelled Common Pile/Project Gutenberg candidates, 4,795 human-generated HinGE Roman Hinglish variants, 13,669 PHINC Roman Hinglish sentences, and 500 Python code samples selected from repository-level permissive-license labels. The reproducible collector is `src/novara/data/collect_stage2_work3_4.py`. See `docs/reports/stage2_work3_4_collection_report.md` for SHA-256 values, source revisions, quality checks and rights restrictions. **None of these new third-party samples is cleared for final training yet.**
+
+## Mega Stage 2 Work 5 + 6 — Corpus freeze gate and audit
+
+The fail-closed source approval register is `rights_approvals.json`. It requires an exact source ID and immutable revision, explicit training approval, evidence URLs, and attribution text. It currently contains zero approvals. Therefore corpus snapshot v0.1.0 under `data/processed/final_corpus_v0.1.0/` intentionally has empty train and validation splits. Do not treat the empty snapshot as a trained-data release.
+
+The builder is `src/novara/data/build_stage2_final_corpus.py`. It audits the available Work 3+4 candidate files, creates a separate exact-deduplicated quarantine derivative, and never changes raw candidate files. Work 6 report: `docs/reports/stage2_work5_6_report.md`. The 19,043 candidate rows include 17 excess normalized exact duplicates; all remain quarantined. Benchmark contamination and the unavailable IndicCorp prepared-data audit remain outstanding.
