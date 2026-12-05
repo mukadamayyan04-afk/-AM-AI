@@ -58,10 +58,6 @@ class ReviewSignoffTests(unittest.TestCase):
 
     def test_review_register_must_match_exact_dataset_revision_and_split_hashes(self):
         path = self.write_doc([candidate(1, reviewed=True)])
-        report = validate_review_register(
-            path, expected_total=1, expected_dataset_revisions=["different-rev"],
-            expected_train_sha256="c" * 64, expected_validation_sha256="d" * 64,
-        )
         # A mismatch is a hard integrity error, not a merely incomplete attestation.
         with self.assertRaisesRegex(ValueError, "dataset revision"):
             validate_review_register(
