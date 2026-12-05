@@ -1,0 +1,61 @@
+# docs/reports/indiccorp_v2_sample_4m_x5_reviewed_quality_audit_reproduced.json
+
+{
+  "schema_version": 1,
+  "files": {
+    "train": {
+      "path": "data/processed/indiccorp_v2_sample_4m_x5/train.reviewed.jsonl",
+      "sha256": "58bab23c005073eca42a58f08994fa696e71db266f97e997134772d318f59423"
+    },
+    "validation": {
+      "path": "data/processed/indiccorp_v2_sample_4m_x5/validation.jsonl",
+      "sha256": "4c6a63d5661c895754d65356396af951afec4766ac0c57e623d814d5fc918ab5"
+    }
+  },
+  "counts": {
+    "train_records": 275900,
+    "train_empty_or_short": 0,
+    "validation_records": 5591,
+    "validation_empty_or_short": 0
+  },
+  "characters": {
+    "train_characters": 87283168,
+    "validation_characters": 1735821
+  },
+  "language_record_counts": {
+    "train": {
+      "as": 26812,
+      "bn": 21874,
+      "gu": 27298,
+      "hi": 25700,
+      "kn": 30768,
+      "ml": 23743,
+      "mr": 24369,
+      "pa": 25429,
+      "ta": 22933,
+      "te": 22805,
+      "ur": 24169
+    },
+    "validation": {
+      "as": 566,
+      "bn": 481,
+      "gu": 545,
+      "hi": 481,
+      "kn": 630,
+      "ml": 486,
+      "mr": 450,
+      "pa": 520,
+      "ta": 455,
+      "te": 448,
+      "ur": 529
+    }
+  },
+  "missing_provenance_records": {},
+  "cross_split_exact_duplicate_count": 0,
+  "cross_split_group_leakage_count": 0,
+  "near_duplicate_candidate_count_capped": 0,
+  "near_duplicate_candidates": [],
+  "near_duplicate_records_sampled": 10000,
+  "near_duplicate_method": "64-bit SimHash over up to 128 evenly sampled normalized character 5-grams per record; candidate signal only, manual review recommended",
+  "passed": true
+}
