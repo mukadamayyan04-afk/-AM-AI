@@ -1,3 +1,5 @@
+# tests/test_dataset_audit.py
+
 import json, hashlib
 from pathlib import Path
 import pytest
@@ -13,6 +15,26 @@ def test_audit_passes_clean_disjoint_group_splits(tmp_path):
 def test_audit_fails_exact_duplicate_and_group_leakage(tmp_path):
  train,val=tmp_path/'train.jsonl',tmp_path/'val.jsonl'; text='This duplicated sentence is long enough to be audited.'; write_rows(train,[row(text,'same')]); write_rows(val,[row(text,'same')]); result=audit_splits(train,val)
  assert not result['passed'] and result['cross_split_exact_duplicate_count']==1 and result['cross_split_group_leakage_count']==1
+def test_full_near_duplicate_scan_fingerprints_both_splits(tmp_path):
+ train,val=tmp_path/'train.jsonl',tmp_path/'val.jsonl'
+ text='A sufficiently long sentence repeated across the training and validation split.'
+ write_rows(train,[row(text,'train-group')])
+ write_rows(val,[row(text,'validation-group')])
+ result=audit_splits(train,val,near_duplicate_sample_limit=0)
+ assert result['near_duplicate_sample_limit']==0
+ assert result['near_duplicate_records_sampled']==2
+ assert result['near_duplicate_candidate_count_capped']>=1
+ assert {item['split_a'] for item in result['near_duplicate_candidates']}=={'train'}
+
+
+def test_audit_rejects_negative_near_duplicate_sample_limit(tmp_path):
+ train,val=tmp_path/'train.jsonl',tmp_path/'val.jsonl'
+ write_rows(train,[])
+ write_rows(val,[])
+ with pytest.raises(ValueError,match='must be zero'):
+  audit_splits(train,val,near_duplicate_sample_limit=-1)
+
+
 def test_audit_rejects_malformed_jsonl(tmp_path):
  train,val=tmp_path/'train.jsonl',tmp_path/'val.jsonl'; train.write_text('{bad json}\n'); val.write_text('')
  with pytest.raises(ValueError,match='Malformed JSONL'): audit_splits(train,val)
