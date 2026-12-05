@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from novara.evaluation.release_gate import (sha256_file, validate_full_test_report,
-    validate_training_reports, validate_release_manifest)
+    validate_training_reports, validate_evaluation_comparison, validate_release_manifest)
 
 
 class ReleaseGateTests(unittest.TestCase):
@@ -42,6 +42,19 @@ class ReleaseGateTests(unittest.TestCase):
         validate_training_reports(base, sft, "b" * 64, "c" * 64)
         with self.assertRaisesRegex(ValueError, "exact release checkpoint"):
             validate_training_reports(base, sft, "d" * 64, "c" * 64)
+
+
+    def test_release_gate_requires_matching_evaluation_comparison(self):
+        baseline = {"benchmark_sha256": "a" * 64, "total": 16,
+                    "case_ids": ["1", "2"], "pass_rate": 0.5}
+        candidate = {"benchmark_sha256": "a" * 64, "total": 16,
+                     "case_ids": ["1", "2"], "pass_rate": 0.75}
+        comparison = {"benchmark_sha256": "a" * 64, "case_count": 16,
+                      "baseline_pass_rate": 0.5, "candidate_pass_rate": 0.75}
+        validate_evaluation_comparison(comparison, baseline, candidate)
+        comparison["candidate_pass_rate"] = 1.0
+        with self.assertRaisesRegex(ValueError, "candidate_pass_rate"):
+            validate_evaluation_comparison(comparison, baseline, candidate)
 
     def test_artifact_hash_helper(self):
         with tempfile.TemporaryDirectory() as directory:
