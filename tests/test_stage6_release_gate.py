@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from novara.evaluation.release_gate import sha256_file, validate_release_manifest
+from novara.evaluation.release_gate import sha256_file, validate_full_test_report, validate_release_manifest
 
 
 class ReleaseGateTests(unittest.TestCase):
@@ -17,13 +17,17 @@ class ReleaseGateTests(unittest.TestCase):
 
 
     def test_release_gate_rejects_failed_full_suite_summary(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            report = root / "pytest-report.json"
-            report.write_text(json.dumps({"summary": {
+        with self.assertRaisesRegex(ValueError, "contains failing tests"):
+            validate_full_test_report({"summary": {
                 "total": 120, "passed": 118, "failed": 2, "skipped": 0
-            }}), encoding="utf-8")
-            self.assertEqual(json.loads(report.read_text())["summary"]["failed"], 2)
+            }})
+
+    def test_release_gate_accepts_clean_full_suite_summary(self):
+        result = validate_full_test_report({"summary": {
+            "total": 120, "passed": 118, "failed": 0, "skipped": 2
+        }})
+        self.assertEqual(result["passed"], 118)
+        self.assertEqual(result["failed"], 0)
 
     def test_artifact_hash_helper(self):
         with tempfile.TemporaryDirectory() as directory:
