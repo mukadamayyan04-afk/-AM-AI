@@ -47,7 +47,7 @@ PYTHONPATH=src python -m novara.data.audit \
 ## Remaining work
 
 - Work 3+4 gate: complete source-level rights, attribution, privacy and snapshot review for the newly collected candidates before any can enter training.
-- Work 5: **blocked pending source-level approvals**. A fail-closed approval register and versioned corpus builder now exist; corpus v0.1.0 is intentionally empty because zero sources passed the exact source/revision approval gate.
+- Work 5: **blocked pending source-level approvals**. A fail-closed approval register and versioned corpus builder now exist; corpus v0.1.0 is intentionally empty because zero sources passed the exact source/revision approval gate. IndicCorp v2 is explicitly on hold pending written clarification of CC0 scope for the pinned revision and underlying scraped-text rights; see docs/reports/indiccorp_v2_rights_followup.md.
 - Work 6: **technical audit completed with limitations** for the four available Work 3+4 candidate files. It found 15 normalized exact-duplicate groups (17 excess rows), 0 cross-source exact-duplicate groups, and 0 near-duplicate candidates in a 10,000-record bounded sample after stricter similarity filtering. Benchmark contamination was not tested because no evaluation manifest was available; IndicCorp prepared data was unavailable in this workspace and was not re-audited.
 
 **No final training corpus is frozen. Completion of Work 1–4 collection/audit work does not authorize pretraining; only sources approved through the rights gate may enter Work 5.**
@@ -55,7 +55,7 @@ PYTHONPATH=src python -m novara.data.audit \
 
 ## Work 2 — Dataset licensing and source-rights verification
 
-**Status: complete as a technical source-rights triage and fail-closed intake policy; not legal clearance.** The full report is `docs/reports/dataset_source_rights_audit.md`. Source records in `data/sources.json` now carry explicit rights statuses and training decisions. IndicCorp v2 is conditional pilot only; Simple-Stories is held pending pinned README/generation lineage; Sangraha and BPCC components are blocked pending underlying-source clearance; Indic HPLT v2 packaging terms are verified but underlying web text rights remain conditional. BPCC IN-22 test sets are explicitly excluded from training. No source is marked as blanket legally cleared. Regression checks: **8 passed** across source-rights manifest, duplicate-review and dataset-audit tests.
+**Status: complete as a technical source-rights triage and fail-closed intake policy; not legal clearance.** The full report is `docs/reports/dataset_source_rights_audit.md`. Source records in `data/sources.json` now carry explicit rights statuses and training decisions. IndicCorp v2 is held from the final corpus pending publisher clarification of CC0/version scope and underlying source rights; Simple-Stories is held pending pinned README/generation lineage; Sangraha and BPCC components are blocked pending underlying-source clearance; Indic HPLT v2 packaging terms are verified but underlying web text rights remain conditional. BPCC IN-22 test sets are explicitly excluded from training. No source is marked as blanket legally cleared. Regression checks: **8 passed** across source-rights manifest, duplicate-review and dataset-audit tests.
 
 
 ## Work 3 + 4 — Combined English, Roman Hinglish and code collection
@@ -68,7 +68,7 @@ PYTHONPATH=src python -m novara.data.audit \
 - Pattern-based privacy scrub removed handles, email addresses, URLs and long digit sequences from Hinglish text/translation fields; zero matching patterns remained in the final bounded sample. This is not a complete privacy or moderation audit.
 - Raw artifacts are in git-ignored `data/raw/stage2_work3_4/`; SHA-256 hashes and source revisions are recorded in the report JSON.
 
-**No new source is approved for final training by this work.** Work 5 may merge only sources that pass source-level approval; unresolved candidates must remain quarantined.
+**No new source is approved for final training by this work.** Work 5 may merge only sources that pass source-level approval; unresolved candidates must remain quarantined. The v2 dataset card declares CC0, while the separate official IndicCorp page describes scraped web sources and states CC-BY-NC-4.0 at page level without explicitly identifying v2. We are not assuming that older page governs v2; this version/scope ambiguity requires publisher clarification. See docs/reports/indiccorp_v2_rights_followup.md.
 
 
 ## Work 5 + 6 — Versioned corpus build and final technical audit
