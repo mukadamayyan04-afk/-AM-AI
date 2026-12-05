@@ -69,12 +69,22 @@
         "method": "datasets-server rows API was tested but rejected this split: 966,129,016-byte scan exceeded the 300,000,000-byte API limit; use immutable revision-addressed Parquet files with a range-capable reader for any future sample",
         "source_revision_pinned": false
       },
-      "status": "blocked_for_current_intake; official dataset card reviewed; no Sangraha records imported",
+      "status": "replacement_candidate_not_cleared",
       "caveat": "The dataset card describes 251B tokens across 22 Indic languages and English and declares CC-BY-4.0. Component-specific origin and attribution still need review. Do not merge verified, unverified and synthetic components into one undifferentiated corpus. The datasets-server rows endpoint does not accept a revision selector; the intake script checks that the Hub head remains unchanged before writing, but this is weaker than downloading immutable revision-addressed files. The rows API attempt failed with a 422 scan-size limit (about 966 MB attempted versus 300 MB allowed), and first-rows returned 500; no records were retained from this source.",
       "rights_review": {
-        "rights_status": "blocked_component_level_source_review_required",
+        "rights_status": "candidate_component_level_source_review_required",
         "rights_basis": "Hub card shows CC-BY-4.0, but Verified contains scraped/OCR/transcribed third-party works; Unverified derives from existing corpora; Synthetic derives from translated/transliterated Wikimedia.",
-        "training_decision": "Do not ingest any component until underlying source rights and attribution are mapped separately."
+        "training_decision": "Replacement candidate only: consider the Verified component as a separately sampled and audited candidate. Do not ingest or train until component-level source provenance, underlying rights, attribution obligations, immutable revision, and qualified approval are recorded. Unverified and Synthetic remain excluded."
+      },
+      "replacement_role": {
+        "decision_date": "2026-12-05",
+        "role": "first_candidate_for_indiccorp_replacement",
+        "eligible_component_for_review": "verified",
+        "excluded_components": [
+          "unverified",
+          "synthetic"
+        ],
+        "admission_status": "not_approved_for_training"
       }
     },
     {
@@ -216,7 +226,7 @@
         "full_dataset_downloaded": false
       },
       "caveat": "CC0 is the publisher declaration; it does not independently resolve every underlying source item right. Sample is bounded and not a representative full-corpus mirror. A larger bounded sample was reacquired at the immutable revision; it is still a sample, and publisher CC0 declaration does not independently establish every underlying source item right.",
-      "status": "hold_pending_publisher_scope_clarification_and_underlying_source_rights_review",
+      "status": "excluded_by_project_decision_replacement_path",
       "intake": {
         "sampled_languages": 11,
         "bytes_per_range": 2097152,
@@ -285,7 +295,7 @@
       "rights_review": {
         "rights_status": "hold_cc0_scope_and_underlying_web_text_rights_unconfirmed",
         "rights_basis": "The exact pinned IndicCorpV2 README at revision 2d7285e6ce14fdb3fb2449c9f89427b9f582ac3f declares CC0 for datasets created as part of the work. The official AI4Bharat IndicCorp corpus page separately describes the corpus as scraped from thousands of web sources, primarily news, magazines and books, and its page-level license states CC-BY-NC-4.0 for IndicCorp. That page does not explicitly identify IndicCorpV2, so it is not treated as a definitive license for v2; it creates a scope/version ambiguity that requires publisher clarification. Neither page establishes rights for every underlying third-party source item.",
-        "training_decision": "Do not admit the current bounded sample to the final training corpus yet. Request written clarification from AI4Bharat that CC0 applies to this exact IndicCorpV2 revision and intended model-training/distribution use, and obtain source-level rights/provenance information or a clear publisher warranty/permission covering underlying scraped works. Keep the sample quarantined pending review.",
+        "training_decision": "Excluded from the active NOVARA replacement path by project decision. Preserve historical sample and audit artifacts as quarantined evidence; do not delete or train on them. No legal conclusion is made about the dataset.",
         "evidence": [
           {
             "url": "https://huggingface.co/datasets/ai4bharat/IndicCorpV2/blob/2d7285e6ce14fdb3fb2449c9f89427b9f582ac3f/README.md",
@@ -301,7 +311,8 @@
           }
         ],
         "reviewed_on": "2026-12-05",
-        "legal_clearance": "not_provided"
+        "legal_clearance": "not_provided",
+        "project_decision_date": "2026-12-05"
       }
     },
     {
@@ -469,5 +480,12 @@
     "manifest": "docs/reports/stage2_work3_4_collection_report.json",
     "raw_directory": "data/raw/stage2_work3_4/",
     "status": "candidate_collection_complete_all_new_sources_quarantined_pending_rights_review"
+  },
+  "replacement_policy": {
+    "decision_date": "2026-12-05",
+    "retired_source_id": "ai4bharat-indiccorp-v2",
+    "primary_candidate_source_id": "ai4bharat-sangraha",
+    "rule": "A replacement candidate is not automatically cleared. Keep all source-level rights, attribution, provenance, quality, immutable revision, and human approval gates fail-closed.",
+    "current_training_admission": "none"
   }
 }
