@@ -1,0 +1,39 @@
+name: NOVARA GPU preflight
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gpu-preflight:
+    # Register a trusted self-hosted runner with these labels and an NVIDIA driver.
+    runs-on: [self-hosted, linux, x64, gpu, cuda]
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify NVIDIA runtime
+        run: |
+          nvidia-smi
+          python --version
+          python -c "import torch; print('torch:', torch.__version__); print('CUDA:', torch.version.cuda); print('available:', torch.cuda.is_available()); assert torch.cuda.is_available()"
+
+      - name: Install NOVARA package
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy==2.2.6
+          python -m pip install --no-deps -e .
+
+      - name: Run strict 42M CUDA preflight
+        run: |
+          python -m novara.training.preflight             --config configs/novara-base-42m.json             --require-cuda             --output runs/gpu-preflight.json
+
+      - name: Upload preflight evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: novara-gpu-preflight
+          path: runs/gpu-preflight.json
+          if-no-files-found: error
