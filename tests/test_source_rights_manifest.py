@@ -1,3 +1,5 @@
+# tests/test_source_rights_manifest.py
+
 import json
 from pathlib import Path
 
@@ -12,6 +14,7 @@ def test_source_rights_manifest_is_fail_closed():
     assert sources['simple-stories-eng-hin']['rights_review']['rights_status'] == 'hold_pending_pinned_card_and_generation_lineage'
     assert sources['ai4bharat-sangraha']['rights_review']['rights_status'] == 'blocked_component_level_source_review_required'
     assert sources['ai4bharat-bpcc']['rights_review']['rights_status'] == 'blocked_underlying_component_rights_required'
+    assert sources['lingoiitgn-hinge-human-generated']['rights_review']['rights_status'] == 'upstream_noncommercial_and_component_rights_review_required'
     assert sources['indic-hplt-v2-community-mirror']['rights_review']['rights_status'] == 'conditional_candidate_upstream_text_rights_not_cleared'
     assert 'ai4bharat-bpcc:IN22-Gen' in audit['evaluation_exclusion']
     assert 'ai4bharat-bpcc:IN22-Conv' in audit['evaluation_exclusion']
