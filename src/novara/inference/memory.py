@@ -51,7 +51,7 @@ class LocalMemoryStore:
         if not isinstance(value, str) or not value.strip() or len(value) > 4000:
             raise ValueError("value must be a non-empty string of at most 4000 characters")
         now = time.time()
-        with self._connect() as db:
+        with self._connection() as db:
             db.execute("""INSERT INTO memories VALUES(?,?,?,?,?)
                 ON CONFLICT(user_id,memory_key) DO UPDATE SET
                 memory_value=excluded.memory_value, updated_at=excluded.updated_at""",
@@ -60,26 +60,26 @@ class LocalMemoryStore:
 
     def get(self, user_id, key, *, enabled=False):
         self._authorize(enabled, user_id)
-        with self._connect() as db:
+        with self._connection() as db:
             row = db.execute("SELECT memory_value, updated_at FROM memories WHERE user_id=? AND memory_key=?",
                              (user_id, key)).fetchone()
         return None if row is None else {"key": key, "value": row[0], "updated_at": row[1]}
 
     def list_keys(self, user_id, *, enabled=False):
         self._authorize(enabled, user_id)
-        with self._connect() as db:
+        with self._connection() as db:
             rows = db.execute("SELECT memory_key FROM memories WHERE user_id=? ORDER BY memory_key",
                               (user_id,)).fetchall()
         return [row[0] for row in rows]
 
     def delete(self, user_id, key, *, enabled=False):
         self._authorize(enabled, user_id)
-        with self._connect() as db:
+        with self._connection() as db:
             cursor = db.execute("DELETE FROM memories WHERE user_id=? AND memory_key=?", (user_id, key))
         return {"deleted": cursor.rowcount == 1}
 
     def clear(self, user_id, *, enabled=False):
         self._authorize(enabled, user_id)
-        with self._connect() as db:
+        with self._connection() as db:
             cursor = db.execute("DELETE FROM memories WHERE user_id=?", (user_id,))
         return {"deleted_count": cursor.rowcount}
