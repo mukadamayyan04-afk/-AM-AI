@@ -11,6 +11,7 @@ class Stage3DatasetFinalizationTests(unittest.TestCase):
         review = json.loads(Path("docs/reports/indiccorp_near_duplicate_manual_review.json").read_text(encoding="utf-8"))
         original = json.loads(Path("docs/reports/indiccorp_v2_sample_4m_x5_quality_audit.json").read_text(encoding="utf-8"))
         reviewed = json.loads(Path("docs/reports/indiccorp_v2_sample_4m_x5_reviewed_quality_audit.json").read_text(encoding="utf-8"))
+        reproduced = json.loads(Path("docs/reports/indiccorp_v2_sample_4m_x5_reviewed_quality_audit_reproduced.json").read_text(encoding="utf-8"))
 
         self.assertEqual(review["reviewed_candidate_count"], 1)
         self.assertEqual(len(review["decisions"]), 1)
@@ -23,6 +24,9 @@ class Stage3DatasetFinalizationTests(unittest.TestCase):
         self.assertEqual(reviewed["cross_split_exact_duplicate_count"], 0)
         self.assertEqual(reviewed["cross_split_group_leakage_count"], 0)
         self.assertTrue(reviewed["passed"])
+        self.assertEqual(reproduced["files"]["train"]["sha256"], reviewed["files"]["train"]["sha256"])
+        self.assertEqual(reproduced["files"]["validation"]["sha256"], reviewed["files"]["validation"]["sha256"])
+        self.assertTrue(reproduced["passed"])
 
     def test_rights_approval_register_fails_closed(self):
         approvals = json.loads(Path("data/rights_approvals.json").read_text(encoding="utf-8"))
