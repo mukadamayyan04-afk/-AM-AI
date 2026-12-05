@@ -3,7 +3,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from novara.evaluation.release_gate import (sha256_file, validate_full_test_report,\n    validate_training_reports, validate_release_manifest)
+from novara.evaluation.release_gate import (sha256_file, validate_full_test_report,
+    validate_training_reports, validate_release_manifest)
 
 
 class ReleaseGateTests(unittest.TestCase):
