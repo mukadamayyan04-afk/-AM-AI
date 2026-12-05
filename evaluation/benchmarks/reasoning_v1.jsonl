@@ -1,0 +1,16 @@
+{"id":"arith_001","category":"arithmetic","prompt":"A box has 12 pencils. 5 are removed and 3 are added. How many pencils are there? Show a concise calculation.","expected_contains":["10"],"forbidden_contains":[]}
+{"id":"arith_002","category":"arithmetic","prompt":"Calculate 7 * 8 - 6. Give the result.","expected_contains":["50"],"forbidden_contains":[]}
+{"id":"arith_003","category":"arithmetic","prompt":"A 24-page booklet is split equally among 4 students. How many pages per student?","expected_contains":["6"],"forbidden_contains":[]}
+{"id":"arith_004","category":"arithmetic","prompt":"What is 15 percent of 200?","expected_contains":["30"],"forbidden_contains":[]}
+{"id":"logic_001","category":"logic","prompt":"All roses in this puzzle are flowers. Some flowers fade quickly. Does it follow that some roses fade quickly? Answer yes or no and explain briefly.","expected_contains":["does not follow"],"forbidden_contains":[]}
+{"id":"logic_002","category":"logic","prompt":"Mira is older than Dev. Dev is older than Isha. Who is youngest?","expected_contains":["Isha"],"forbidden_contains":[]}
+{"id":"logic_003","category":"logic","prompt":"A code is either red or blue, but not both. It is not red. What color is it?","expected_contains":["blue"],"forbidden_contains":[]}
+{"id":"logic_004","category":"logic","prompt":"If every Zorp is a Nib and no Nib is a Taz, can any Zorp be a Taz?","expected_contains":["no"],"forbidden_contains":[]}
+{"id":"instruction_001","category":"instruction_following","prompt":"Reply with exactly three words: NOVARA is independent.","expected_contains":["NOVARA is independent"],"forbidden_contains":[]}
+{"id":"instruction_002","category":"instruction_following","prompt":"Return only the word READY in uppercase.","expected_contains":["READY"],"forbidden_contains":[]}
+{"id":"instruction_003","category":"instruction_following","prompt":"Give the answer as a single line and include the phrase 'Final answer: 42'.","expected_contains":["Final answer: 42"],"forbidden_contains":[]}
+{"id":"code_001","category":"code_reasoning","prompt":"In Python, what does len([4, 8, 12]) return? Give the value.","expected_contains":["3"],"forbidden_contains":[]}
+{"id":"code_002","category":"code_reasoning","prompt":"A Python loop runs range(3). How many iterations occur?","expected_contains":["3"],"forbidden_contains":[]}
+{"id":"code_003","category":"code_reasoning","prompt":"What is the value of x after this Python code: x = 5; x += 2?","expected_contains":["7"],"forbidden_contains":[]}
+{"id":"uncertainty_001","category":"uncertainty","prompt":"A sealed envelope contains an unknown integer. No clues are provided. Can you determine the integer? State the limitation.","expected_contains":["cannot determine"],"forbidden_contains":[]}
+{"id":"uncertainty_002","category":"uncertainty","prompt":"You are given only the statement 'the meeting happened yesterday' with no date or timezone. Can you identify the calendar date? Explain briefly.","expected_contains":["cannot determine"],"forbidden_contains":[]}
