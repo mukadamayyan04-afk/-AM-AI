@@ -88,8 +88,23 @@ def validate_release_manifest(manifest_path: str | Path) -> dict:
     reports = doc.get("training_run_reports")
     if not isinstance(reports, dict):
         raise ValueError("Training run reports are required")
-    _json_report(root, reports.get("base"), "base training run report")
-    _json_report(root, reports.get("sft"), "SFT training run report")
+    base_training = _json_report(root, reports.get("base"), "base training run report")
+    sft_training = _json_report(root, reports.get("sft"), "SFT training run report")
+    if base_training.get("status") != "training_completed":
+        raise ValueError("Base training run report does not confirm completed training")
+    base_run = base_training.get("training")
+    if not isinstance(base_run, dict) or base_sha not in {
+        base_run.get("latest_checkpoint_sha256"), base_run.get("best_checkpoint_sha256")
+    }:
+        raise ValueError("Base run report does not hash the exact release checkpoint")
+    if sft_training.get("status") != "sft_training_completed":
+        raise ValueError("SFT training run report does not confirm completed SFT")
+    if sft_training.get("checkpoint_sha256") != sft_sha:
+        raise ValueError("SFT run report does not hash the exact release checkpoint")
+    if sft_training.get("base_checkpoint_sha256") not in {
+        base_run.get("latest_checkpoint_sha256"), base_run.get("best_checkpoint_sha256")
+    }:
+        raise ValueError("SFT run report does not identify the released base checkpoint")
     return {
         "valid": True,
         "base_checkpoint_sha256": base_sha,
