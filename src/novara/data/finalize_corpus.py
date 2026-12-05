@@ -39,7 +39,13 @@ def finalize_corpus(train_jsonl, validation_jsonl, dataset_manifest,
         if type(expected_count) is not int or expected_count < 1:
             raise ValueError(f"{split} split must contain at least one manifest-counted record")
 
-    review = validate_review_register(review_register, expected_review_total)
+    review = validate_review_register(
+        review_register,
+        expected_review_total,
+        expected_dataset_revisions=manifest.get("dataset_revisions"),
+        expected_train_sha256=manifest.get("outputs", {}).get("train", {}).get("sha256"),
+        expected_validation_sha256=manifest.get("outputs", {}).get("validation", {}).get("sha256"),
+    )
     if not review["valid"]:
         raise ValueError(
             f"Human duplicate review incomplete: {len(review['unresolved_candidate_ids'])} unresolved, "
