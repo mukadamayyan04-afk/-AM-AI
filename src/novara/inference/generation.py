@@ -1,5 +1,6 @@
-"""Validated decoding settings shared by CLI, API and Android clients."""
+"""Validated decoding settings and sampling helpers shared by inference clients."""
 from dataclasses import dataclass
+import torch
 
 @dataclass(frozen=True)
 class GenerationConfig:
@@ -30,3 +31,31 @@ class GenerationConfig:
         return {"max_new_tokens": self.max_new_tokens, "temperature": float(self.temperature),
                 "top_k": self.top_k, "top_p": float(self.top_p),
                 "repetition_penalty": float(self.repetition_penalty), "seed": self.seed}
+
+def sample_next_token(logits, history_ids, config, generator=None):
+    """Apply repetition penalty, top-k and nucleus filtering before sampling."""
+    config.validate()
+    scores = logits.clone()
+    if config.repetition_penalty != 1.0 and history_ids.numel():
+        seen = torch.unique(history_ids)
+        prior = scores[:, seen]
+        scores[:, seen] = torch.where(prior < 0, prior * config.repetition_penalty,
+                                      prior / config.repetition_penalty)
+    scores = scores / float(config.temperature)
+    if config.top_k > 0:
+        k = min(config.top_k, scores.size(-1))
+        threshold = torch.topk(scores, k, dim=-1).values[:, -1, None]
+        scores = scores.masked_fill(scores < threshold, -float("inf"))
+    if config.top_p < 1.0:
+        sorted_scores, sorted_indices = torch.sort(scores, descending=True, dim=-1)
+        cumulative = torch.softmax(sorted_scores, dim=-1).cumsum(dim=-1)
+        remove = cumulative > config.top_p
+        remove[..., 1:] = remove[..., :-1].clone()
+        remove[..., 0] = False
+        sorted_scores = sorted_scores.masked_fill(remove, -float("inf"))
+        filtered = torch.full_like(scores, -float("inf"))
+        scores = filtered.scatter(1, sorted_indices, sorted_scores)
+    probs = torch.softmax(scores, dim=-1)
+    if not torch.isfinite(probs).all() or (probs.sum(dim=-1) <= 0).any():
+        raise RuntimeError("Sampling distribution is invalid")
+    return torch.multinomial(probs, num_samples=1, generator=generator)
