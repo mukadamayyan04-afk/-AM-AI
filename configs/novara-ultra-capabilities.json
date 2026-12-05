@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "project": "AM NOVARA",
+  "architecture": "hybrid_core_plus_specialists",
+  "core_model": {
+    "name": "NOVARA Base 42M",
+    "role": "language orchestration, text generation and task planning",
+    "limitations": ["A 42M text model is not an image or video generator", "Capability descriptors do not mean a model is trained or installed", "Pretraining remains blocked until dataset rights and duplicate-review gates pass"]
+  },
+  "capabilities": {
+    "languages": ["English", "Hindi", "Marathi", "Roman Hinglish"],
+    "coding": ["Python", "JavaScript", "TypeScript", "Java", "Kotlin", "Swift", "Rust", "Go", "C", "C++", "SQL", "HTML", "CSS"],
+    "app_website_development": true,
+    "math_reasoning": true,
+    "research_with_attributed_retrieval": true,
+    "image_understanding": "external_encoder_and_trained_adapter_required",
+    "image_generation": "external_specialist_model_required",
+    "video_understanding": "frame_encoder_and_optional_audio_encoder_required",
+    "video_generation": "external_specialist_model_required",
+    "audio_understanding": "external_audio_encoder_or_asr_required"
+  },
+  "data_policy": {
+    "rights_review_required": true,
+    "source_revision_pinned": true,
+    "train_validation_test_disjoint": true,
+    "preserve_source_attribution": true,
+    "exclude_unapproved_sources": true,
+    "keep_synthetic_translation_data_separate": true,
+    "no_data_embedded_in_code_repository": true
+  },
+  "provider_policy": {
+    "no_hardcoded_api_keys": true,
+    "providers_are_optional": true,
+    "record_model_id_version_license_and_weights_hash": true,
+    "do_not_claim_backend_ready_without_smoke_test": true
+  },
+  "release_gates": ["source_rights_approved", "human_duplicate_review_complete", "dataset_manifest_verified", "base_pretraining_completed", "specialist_adapters_or_backends_smoke_tested", "capability_specific_evaluation_passed"]
+}
