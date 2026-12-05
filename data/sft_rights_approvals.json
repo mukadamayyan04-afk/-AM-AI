@@ -1,0 +1,5 @@
+{
+  "schema_version": 1,
+  "policy": "Fail closed. Each exact source_id + immutable source_revision must be explicitly approved for SFT after underlying rights, SFT permission, privacy, attribution, review scope and evidence are checked. Dataset-card labels alone are insufficient.",
+  "approvals": []
+}
