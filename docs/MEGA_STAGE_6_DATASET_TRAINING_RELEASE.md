@@ -240,3 +240,15 @@ This verifies the CPU test suite only. It is not a GPU preflight, base-model tra
 - A subsequent documentation-only commit records this result; no source code changed after the tested commit in that documentation update.
 
 This is a verified CPU test result only. GPU preflight, publisher approvals, human review, base/SFT training and final release remain outstanding.
+
+
+## Additional corpus-integrity hardening — 2026-12-05
+
+- Production corpus finalization now rejects a train or validation split with zero records and confirms audited split counts exactly match the prepared manifest.
+- Dataset audit now fails when exact duplicate rows occur within either individual split, not only when train/validation leakage is found. This closes a gap where the report could previously show within-split duplicates while still marking the audit as passed.
+- Added regression coverage for empty production splits and exact duplicates within a single split.
+- Commits: `05811ab48bebab78176a78c18097b11be420c3ea`, `4f6a9bc5c72ba5e2b023b6939f9d38d32ede17c7`, `31cc51b9138d82a03e9a7a64b03df750b2e9a894`, `e5a14a8fa63672d3a23dc606d7014cd49d58207b`.
+- Prior release-gate CI: **124 passed, 0 failed** on commit `8a4957191874d1c2df5663a9014021ca21e7b3f7`.
+- Latest CI for the additional corpus-integrity changes: [47503910050](https://github.com/mukadamayyan04-afk/-AM-AI/actions/runs/47503910050), pending at time of update.
+
+These checks improve engineering integrity but do not substitute for the pending qualified human review, source-owner rights approvals or GPU training environment.
