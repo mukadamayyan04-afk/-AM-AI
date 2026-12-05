@@ -109,31 +109,3 @@ class NovaraRuntime:
                     yield delta
                 if stop_on_eos and token_id == self.tokenizer.eos_token_id:
                     break
-
-    @torch.inference_mode()
-    def generate_batch(self, prompts, **kwargs):
-        """Generate a bounded batch with per-request KV caches (static micro-batching)."""
-        if not isinstance(prompts, list) or not prompts or len(prompts) > 8:
-            raise ValueError("prompts must be a list containing 1 to 8 items")
-        if any(not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 12000 for prompt in prompts):
-            raise ValueError("each prompt must be non-empty and at most 12000 characters")
-        config = self._config(kwargs.get("max_new_tokens", 128),
-                              kwargs.get("temperature", 0.8),
-                              kwargs.get("top_k", 40),
-                              kwargs.get("top_p", 1.0),
-                              kwargs.get("repetition_penalty", 1.0),
-                              kwargs.get("seed"))
-        encoded = [self.prompt_ids(prompt)[-self.config.max_seq_len:] for prompt in prompts]
-        pad_id = self.tokenizer.pad_token_id if getattr(self.tokenizer, "pad_token_id", None) is not None else self.tokenizer.eos_token_id
-        width = max(map(len, encoded))
-        ids = torch.full((len(encoded), width), pad_id, dtype=torch.long, device=self.device)
-        mask = torch.zeros_like(ids, dtype=torch.bool)
-        for i, row in enumerate(encoded):
-            ids[i, -len(row):] = torch.tensor(row, dtype=torch.long, device=self.device)
-            mask[i, -len(row):] = True
-        # Left padding is safe for the causal mask, but RoPE positions must begin at
-        # each sequence's true offset. Use per-item generation below for correctness.
-        results = []
-        for prompt in prompts:
-            results.append(self.generate(prompt, **kwargs))
-        return results
