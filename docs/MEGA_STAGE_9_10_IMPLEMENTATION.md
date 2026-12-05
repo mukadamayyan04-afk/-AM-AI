@@ -14,7 +14,7 @@ This log distinguishes shipped code from planned work. A passing CPU suite does 
 | Structured multi-message API | Implemented; CI pending | `POST /v1/chat/messages` and structured `messages` on completions; bounded roles/content and token-budget packing |
 | RAG-to-generation connection | Implemented; CI pending | Request-scoped documents are lexically ranked and relevant evidence is added to the latest user message with source metadata |
 | Context-window integration | Implemented; CI pending | Uses existing token-budget helper and reserves requested output tokens |
-| Memory API/UI integration | Not implemented | Safe multi-user identity is missing. The current single bearer API key cannot safely identify separate users; accepting a caller-supplied user ID would allow namespace spoofing. Keep memory store local opt-in only until proper per-user authentication exists |
+| Memory API/UI integration | Local-only API implemented; CI pending | Local-only mode exposes explicit opt-in write/list/read/delete/clear endpoints under one local namespace. Remote bearer-auth deployments refuse these endpoints because the current single API key cannot safely identify separate users. UI consent controls remain pending |
 | Reasoning quality improvements | Not established | Existing bounded planner remains deterministic; learned reasoning requires approved training and evaluation |
 | Coding quality improvements | Not established | Prompt scaffolding is not evidence of learned coding ability |
 | Multilingual benchmark expansion | Pending | Requires rights-cleared held-out evaluation data and per-language reporting |
