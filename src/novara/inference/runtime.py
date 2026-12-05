@@ -109,3 +109,50 @@ class NovaraRuntime:
                     yield delta
                 if stop_on_eos and token_id == self.tokenizer.eos_token_id:
                     break
+
+    @torch.inference_mode()
+    def generate_batch(self, prompts, max_new_tokens=128, temperature=0.8, top_k=40,
+                       top_p=1.0, repetition_penalty=1.0, seed=None, stop_on_eos=True):
+        """Batched autoregressive generation for up to eight equal-length prompts.
+
+        Equal tokenized lengths keep RoPE positions and per-layer KV cache aligned.
+        This is bounded static batching, not a continuous request scheduler.
+        """
+        if not isinstance(prompts, list) or not 1 <= len(prompts) <= 8:
+            raise ValueError("prompts must contain 1 to 8 items")
+        if any(not isinstance(p, str) or not p.strip() or len(p) > 12000 for p in prompts):
+            raise ValueError("each prompt must be non-empty and at most 12000 characters")
+        config = self._config(max_new_tokens, temperature, top_k, top_p,
+                              repetition_penalty, seed)
+        rows = [self.prompt_ids(p)[-self.config.max_seq_len:] for p in prompts]
+        lengths = {len(row) for row in rows}
+        if len(lengths) != 1:
+            raise ValueError("batched prompts must have equal tokenized lengths")
+        history = torch.tensor(rows, dtype=torch.long, device=self.device)
+        generator = self._generator(config)
+        cache = None
+        finished = torch.zeros((len(rows),), dtype=torch.bool, device=self.device)
+        eos_id = self.tokenizer.eos_token_id
+        for _ in range(config.max_new_tokens):
+            if cache is None:
+                input_ids, past = history[:, -self.config.max_seq_len:], None
+            elif cache[0][0].size(-2) < self.config.max_seq_len:
+                input_ids, past = history[:, -1:], cache
+            else:
+                input_ids, past = history[:, -self.config.max_seq_len:], None
+            output = self.model(input_ids, past_key_values=past, use_cache=True)
+            cache = output.past_key_values
+            next_ids = sample_next_token(output.logits[:, -1, :], history, config, generator)
+            if stop_on_eos:
+                eos_fill = torch.full_like(next_ids, eos_id)
+                next_ids = torch.where(finished[:, None], eos_fill, next_ids)
+                finished = finished | next_ids[:, 0].eq(eos_id)
+            history = torch.cat((history, next_ids), dim=1)
+            if stop_on_eos and bool(finished.all()):
+                break
+        results = []
+        for row in history.tolist():
+            if stop_on_eos and eos_id in row:
+                row = row[:row.index(eos_id) + 1]
+            results.append(self.tokenizer.decode(row))
+        return results
