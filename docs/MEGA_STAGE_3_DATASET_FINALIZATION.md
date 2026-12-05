@@ -38,7 +38,7 @@ These artifacts are internally consistent on the one-record reduction. However, 
 | IndicCorp v2 | Pinned card declares CC0 for datasets created as part of the work; AI4Bharat's general IndicCorp page describes scraped news/magazine/book sources and displays CC-BY-NC-4.0. The general page does not explicitly scope that license to v2. | Hold exact revision pending written publisher clarification and source-level provenance/rights. |
 | Sangraha | CC-BY-4.0 card; Verified includes scraped websites, OCR and transcriptions; Unverified derives from existing corpora; Synthetic includes Wikimedia translations/transliterations. | Keep components separate; no component blanket-approved. |
 | BPCC | Card distinguishes CC0 packaging for mined/seed/back-translation artifacts from CC-BY-4.0 human sets and says publisher does not own extracted text. IN-22 is an evaluation set. | Upstream rights by component required; IN-22 evaluation-only and excluded from training. |
-| HinGE | CC-BY-4.0 declared; card says English/Hindi source sentences are from IITB English-Hindi parallel corpus. | Human-generated Hinglish candidate remains held pending upstream corpus terms and attribution review. |
+| HinGE | CC-BY-4.0 declared; card says English/Hindi source sentences are from IITB. The official IITB corpus page declares CC-BY-NC-4.0 and says constituent corpora retain their respective licenses. | Hold pending upstream non-commercial and component-level source/derivative review. |
 | PHINC | CC-BY-4.0 declared; dataset describes manually annotated Hinglish-English social-media pairs. | Hold pending original-source rights, privacy and content moderation review. |
 | Project Gutenberg / Common Pile | Dataset card warns that license laundering and inaccurate per-record metadata may mislabel documents. | Verify each work against its original record and applicable jurisdiction; no bulk approval. |
 | code-valid | Dataset card says repository-level license, no repository snapshot date, and possible generated/vendor files; only a permissive allowlist was sampled. | Verify each repository's immutable snapshot, license applicability and file provenance; current sample remains quarantined. |
@@ -60,6 +60,7 @@ These artifacts are internally consistent on the one-record reduction. However, 
 - Sangraha component README: https://huggingface.co/datasets/ai4bharat/sangraha/blob/main/README.md
 - BPCC dataset card: https://huggingface.co/datasets/ai4bharat/BPCC
 - HinGE dataset card: https://huggingface.co/datasets/LingoIITGN/HinGE
+- Official IITB corpus terms: https://www.cfilt.iitb.ac.in/iitb_parallel/
 - PHINC dataset card: https://huggingface.co/datasets/LingoIITGN/PHINC
 - Common Pile Project Gutenberg filtered card: https://huggingface.co/datasets/common-pile/project_gutenberg_filtered
 - code-valid dataset card: https://huggingface.co/datasets/razhan/code-valid
