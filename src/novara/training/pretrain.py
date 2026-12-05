@@ -1,3 +1,5 @@
+# src/novara/training/pretrain.py
+
 """Fail-closed pretraining launcher for AM NOVARA.
 
 Validates source manifests, train/validation integrity, tokenizer identity and
@@ -58,15 +60,23 @@ def validate_pretraining_inputs(config_path, tokenizer_path, train_jsonl,
     tokenizer = NovaraTokenizer(tokenizer_path)
     tokenizer_identity = validate_tokenizer_config(tokenizer, config)
     dataset = validate_dataset_manifest(dataset_manifest, train_jsonl, validation_jsonl)
-    audit = audit_splits(train_jsonl, validation_jsonl)
+    # Pretraining admission requires an all-record near-duplicate scan, not the bounded 10k default.
+    audit = audit_splits(train_jsonl, validation_jsonl, near_duplicate_sample_limit=0)
     if audit["counts"].get("train_records", 0) != dataset["counts"]["train_records"]:
         raise ValueError("Actual train record count does not match dataset manifest")
     if audit["counts"].get("validation_records", 0) != dataset["counts"]["validation_records"]:
         raise ValueError("Actual validation record count does not match dataset manifest")
     if not audit["passed"]:
-        raise ValueError("Dataset split audit failed: duplicates, leakage, invalid rows or missing provenance")
+        raise ValueError("Dataset split audit failed: exact duplicates, leakage, invalid rows or missing provenance")
     if audit["cross_split_exact_duplicate_count"] or audit["cross_split_group_leakage_count"]:
-        raise ValueError("Train/validation leakage detected")
+        raise ValueError("Train/validation exact or group leakage detected")
+    if audit["near_duplicate_sample_limit"] != 0:
+        raise ValueError("Pretraining requires a full-corpus near-duplicate scan")
+    if audit["near_duplicate_candidate_count_capped"]:
+        raise ValueError(
+            "Near-duplicate candidates require manual review before pretraining: "
+            f"{audit['near_duplicate_candidate_count_capped']} candidate pairs surfaced"
+        )
     if not allow_pilot_corpus:
         raise ValueError(
             "The currently imported corpora are bounded research/pilot samples, not approved "
@@ -88,6 +98,9 @@ def validate_pretraining_inputs(config_path, tokenizer_path, train_jsonl,
             "cross_split_exact_duplicate_count": audit["cross_split_exact_duplicate_count"],
             "cross_split_group_leakage_count": audit["cross_split_group_leakage_count"],
             "missing_provenance_records": audit["missing_provenance_records"],
+            "near_duplicate_records_scanned": audit["near_duplicate_records_sampled"],
+            "near_duplicate_candidate_count": audit["near_duplicate_candidate_count_capped"],
+            "near_duplicate_scan_limit": audit["near_duplicate_sample_limit"],
         },
         "hardware": hardware["runtime"],
         "require_cuda": require_cuda,
