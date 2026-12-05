@@ -15,6 +15,16 @@ def test_audit_passes_clean_disjoint_group_splits(tmp_path):
 def test_audit_fails_exact_duplicate_and_group_leakage(tmp_path):
  train,val=tmp_path/'train.jsonl',tmp_path/'val.jsonl'; text='This duplicated sentence is long enough to be audited.'; write_rows(train,[row(text,'same')]); write_rows(val,[row(text,'same')]); result=audit_splits(train,val)
  assert not result['passed'] and result['cross_split_exact_duplicate_count']==1 and result['cross_split_group_leakage_count']==1
+
+def test_audit_fails_exact_duplicates_within_one_split(tmp_path):
+ train,val=tmp_path/'train.jsonl',tmp_path/'val.jsonl'
+ repeated='This exact sentence is duplicated inside the training split.'
+ write_rows(train,[row(repeated,'train-group'),row(repeated,'train-group')])
+ write_rows(val,[row('A different sufficiently long validation sentence.','validation-group')])
+ result=audit_splits(train,val,near_duplicate_sample_limit=0)
+ assert not result['passed']
+ assert result['counts']['train_within_split_duplicates']==1
+
 def test_full_near_duplicate_scan_fingerprints_both_splits(tmp_path):
  train,val=tmp_path/'train.jsonl',tmp_path/'val.jsonl'
  text='A sufficiently long sentence repeated across the training and validation split.'
