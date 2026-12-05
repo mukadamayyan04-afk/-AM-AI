@@ -211,3 +211,17 @@ The following engineering work has been committed. This is not a declaration tha
 - Machine-readable pytest report artifact uploaded (artifact ID `15922535732`).
 
 This verifies the CPU test suite only. It is not a GPU preflight, base-model training run, SFT run, or model-quality result.
+
+
+## Release-gate consistency hardening — 2026-12-05
+
+- Tightened `src/novara/evaluation/release_gate.py` so a full-suite report must account for every test exactly: passed + failed + skipped must equal total, with zero failures.
+- Baseline and SFT evaluation reports are now passed through the canonical reasoning-report validator before release checks, including schema, benchmark hash, counts, pass-rate, category totals and case-ID integrity.
+- Evaluation comparison now checks that both reports have the same declared total and that case-ID list lengths match that total.
+- SFT training evidence must identify the exact base checkpoint included in the release manifest, not merely either checkpoint listed in the base run report.
+- Added regression tests for incomplete test totals, inconsistent evaluation case counts and an SFT run tied to a different base checkpoint.
+- Commits: `88d2414acfa82491f5a60e5b03527b6258322a39`, `5f787155b5693d150dda71d1b4c16ef3f43540f0`, `8a4957191874d1c2df5663a9014021ca21e7b3f7`.
+- Latest CI run for these changes: [47503693484](https://github.com/mukadamayyan04-afk/-AM-AI/actions/runs/47503693484), pending at the time of this update. Do not claim these new tests pass until this run succeeds.
+- Previous independently verified full CPU CI run: [47498561687](https://github.com/mukadamayyan04-afk/-AM-AI/actions/runs/47498561687), success. The latest code changes are not covered by that earlier run.
+
+**WP8 status: release validator hardened; verification of newest changes pending. No release artifact exists.**
