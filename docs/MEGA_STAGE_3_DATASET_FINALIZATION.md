@@ -10,26 +10,24 @@
 
 | WP | Work item | Current status | Evidence / blocker |
 |---|---|---|---|
-| 1 | IndicCorp near-duplicate reconciliation | Partially verified | Manual-review JSON records one duplicate-variant decision; reviewed audit reports one fewer train record and zero surfaced candidates. Raw JSONL files are absent from this workspace, so the underlying comparison cannot be independently replayed here. |
+| 1 | IndicCorp near-duplicate reconciliation | Verified for the surfaced candidate; sample-bounded | Reacquired the exact pinned sample, found both full records by SHA-256, confirmed identical Assamese text after removing only the leading decorative prefix, recreated the reviewed train file with the recorded SHA-256, and reran the audit. This does not prove the full corpus has no other near-duplicates. |
 | 2 | Publisher/source-rights review | Technical triage complete; approvals pending | Official cards/pages checked. No external publisher permission or legal clearance obtained. |
 | 3 | Rights approval register | Blocked by evidence | `data/rights_approvals.json` has zero approvals. This is the correct fail-closed state. |
-| 4 | Restore/reacquire source artifacts | Pending | `data/raw/` and `data/processed/` are absent from the current sandbox. |
+| 4 | Restore/reacquire source artifacts | Complete for IndicCorp bounded sample | Reacquired the pinned 11-language sample; raw and prepared files are restored in the sandbox and remain git-ignored/quarantined. Other Stage 2 candidate source files are still absent. |
 | 5 | Per-source attribution and obligations | Partial | Component distinctions and source caveats are documented; record-level evidence is still required. |
 | 6 | English/Hinglish/code candidate clearance | Blocked | Gutenberg per-work review, HinGE upstream IITB terms, PHINC original-source/privacy review, and code repository snapshot/license verification remain. |
 | 7 | Indic-language source expansion | Blocked/conditional | IndicCorp v2 scope/source rights unresolved; Sangraha and BPCC require component-level upstream review; HPLT underlying web text rights remain conditional. |
-| 8 | Quality/privacy and benchmark contamination | Partial | Prior candidate audit exists, but raw inputs and an evaluation manifest are unavailable for a reproducible rerun. |
+| 8 | Quality/privacy and benchmark contamination | Partial | IndicCorp reviewed-split quality and leakage audit rerun successfully. A pinned evaluation manifest is still unavailable; full privacy and candidate-source audits remain outstanding. |
 | 9 | Final corpus snapshot | Blocked | No approved sources; do not populate train/validation. |
 | 10 | Coverage and balance report | Pending | Requires a rights-approved source inventory and reproducible data files. |
 
 ## WP 1 — IndicCorp duplicate evidence reconciliation
 
-The committed evidence artifacts say:
+The original audit surfaced one candidate in a 10,000-record sample. The bounded sample was reacquired from immutable revision `2d7285e6ce14fdb3fb2449c9f89427b9f582ac3f`; the original prepared train and validation SHA-256 values reproduced exactly. Both candidate records were found in the train split by their recorded text hashes. Full Assamese text comparison confirmed that, after Unicode NFC normalization, case-folding and removal of the leading decorative non-word prefix, the complete strings are identical. The kept record begins with a dash; the dropped variant begins with an arrow emoji.
 
-- Original audit: 275,901 training records; one approximate candidate surfaced in a 10,000-record sample.
-- Manual-review decision file: one candidate adjudicated as `duplicate_variant`; retain SHA-256 `a6b735adc9d7a1d86aadc4387d35c7d684cd02b4b37f90a1f7ba73f9cb0dbacc`; drop SHA-256 `8127d1006a13cf0e461e78621f1ca1e997d8e30f86da1660090059df6181becf`. The report says both Assamese records contain the same sentence and the dropped record differs by a decorative leading emoji.
-- Reviewed audit: 275,900 training records, 5,591 validation records, zero surfaced near-duplicate candidates, zero cross-split exact duplicates and zero group leakage.
+The original train file was left unchanged. A separate `train.reviewed.jsonl` derivative was created with 275,900 records and SHA-256 `58bab23c005073eca42a58f08994fa696e71db266f97e997134772d318f59423`, exactly matching the previously committed reviewed audit artifact. The validation file remained unchanged at 5,591 records. Re-running `novara.data.audit` against the reviewed derivative produced zero surfaced near-duplicate candidates in the 10,000-record sample, zero cross-split exact duplicates, zero group leakage, no missing provenance, and `passed=true`.
 
-These artifacts are internally consistent on the one-record reduction. However, the exact raw/prepared JSONL files are absent from the current workspace. Therefore this stage records the adjudication as **documented and internally reconciled, but not independently reproducible in the current sandbox**. The 10,000-record sample is not a full-corpus near-duplicate guarantee. The candidate was train/train, not train/validation leakage.
+**WP 1 is complete for the single surfaced candidate and reproducible on the bounded sample.** The near-duplicate search remains sample-bounded and is not a guarantee that the full corpus contains no other near-duplicates. The candidate was train/train, not train/validation leakage. See `docs/reports/indiccorp_near_duplicate_reproduction.md` and `docs/reports/indiccorp_v2_sample_4m_x5_reviewed_quality_audit_reproduced.json`.
 
 ## WP 2 — Source-rights review decisions
 
@@ -49,6 +47,7 @@ These artifacts are internally consistent on the one-record reduction. However, 
 
 - `data/rights_approvals.json` currently contains **zero** approvals.
 - No third-party source is promoted to `approved_for_training`.
+- The corpus builder's approval predicate is now stricter: exact source/revision, `underlying_rights_reviewed=true`, `pretraining_permitted=true`, HTTPS evidence URLs, non-empty attribution and review scope, plus an ISO-format review date are all required.
 - This is not a legal opinion or publisher permission. Ambiguous sources remain excluded until sufficient evidence is obtained and reviewed.
 - The current bounded IndicCorp sample and all Stage 2 candidate collections remain quarantined.
 
@@ -67,7 +66,7 @@ These artifacts are internally consistent on the one-record reduction. However, 
 
 ## Next execution gates
 
-1. Restore the exact IndicCorp raw/prepared files and verify their hashes before independently reproducing the duplicate decision and full audit.
+1. Expand near-duplicate analysis beyond the existing 10,000-record sample if a full-corpus guarantee is required; the surfaced pair has already been reproduced and resolved.
 2. Obtain publisher/source-owner clarification where rights scope is ambiguous; do not manufacture approvals.
 3. Verify the candidate English/Hinglish/code sources at the individual work/repository/source level.
 4. Re-run full quality, privacy, deduplication, provenance and benchmark-contamination checks with pinned evaluation manifests.
