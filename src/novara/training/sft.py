@@ -183,13 +183,14 @@ def train_sft(config, train_jsonl, tokenizer_json, output_dir, max_steps=500,
         if completed % eval_interval == 0 or completed == max_steps:
             print(json.dumps(record), flush=True)
     completed_steps = max(0, max_steps - start)
-    result = {"schema_version": 1, "device": str(device),
+    result = {"schema_version": 1, "status": "sft_training_completed", "device": str(device),
               "cuda_device_name": torch.cuda.get_device_name(0) if device.type == "cuda" else None,
               "torch_version": torch.__version__, "steps": completed_steps,
               "steps_completed": completed_steps, "global_step": max_steps,
               "examples": len(train_data.rows), "parameters": model.parameter_count(),
               "best_validation_loss": None if best_val == float("inf") else best_val,
               "checkpoint": str(out / "latest-sft.pt"),
+              "checkpoint_sha256": sha256_file(out / "latest-sft.pt"),
               "base_checkpoint_sha256": base_checkpoint_sha256,
               "train_jsonl_sha256": sha256_file(train_jsonl),
               "validation_jsonl_sha256": sha256_file(eval_jsonl) if eval_jsonl else None,
