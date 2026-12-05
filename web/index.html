@@ -1,13 +1,64 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AM NOVARA</title>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AM NOVARA</title>
 <style>
-:root{color-scheme:dark;font:16px system-ui;background:#090d16;color:#e8eefc}body{margin:0;display:grid;place-items:center;min-height:100vh}.app{width:min(850px,94vw);height:min(850px,94vh);display:flex;flex-direction:column;border:1px solid #26344e;border-radius:18px;background:#0e1625;overflow:hidden}.head{padding:18px 22px;border-bottom:1px solid #26344e;display:flex;justify-content:space-between;gap:12px;align-items:center}.head b{letter-spacing:.14em}.head input{width:min(220px,36vw);border:1px solid #34445f;border-radius:8px;background:#0a1220;color:inherit;padding:8px}.messages{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:14px}.msg{padding:13px 16px;border-radius:14px;max-width:82%;white-space:pre-wrap;line-height:1.5}.user{align-self:flex-end;background:#1c4770}.assistant{align-self:flex-start;background:#18263a}.composer{display:flex;gap:10px;padding:14px;border-top:1px solid #26344e}.composer textarea{flex:1;resize:none;min-height:46px;max-height:130px;border:1px solid #34445f;border-radius:12px;background:#0a1220;color:inherit;padding:12px;font:inherit}.composer button{border:0;border-radius:12px;padding:0 20px;background:#4d91d1;color:#06111e;font-weight:700}
-</style></head><body><main class="app"><header class="head"><b>AM NOVARA</b><input id="apiKey" type="password" autocomplete="off" placeholder="API key (if required)"><small id="status">Connecting…</small></header><section class="messages" id="messages"><div class="msg assistant">NOVARA inference interface ready. Load a trained checkpoint to begin.</div></section><form class="composer" id="form"><textarea id="prompt" placeholder="Message NOVARA…" required></textarea><button id="send">Send</button></form></main>
+:root{color-scheme:dark;font:16px system-ui;background:#080d16;color:#e8eefc}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:12px}
+.app{width:min(920px,100%);height:min(900px,96vh);display:flex;flex-direction:column;border:1px solid #26344e;border-radius:18px;background:#0e1625;overflow:hidden}
+.head{padding:14px 18px;border-bottom:1px solid #26344e;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.14em;margin-right:auto}.head input{width:min(240px,48vw);border:1px solid #34445f;border-radius:8px;background:#0a1220;color:inherit;padding:9px}
+#status{font-size:12px;color:#9fb4d1}.toolbar{display:flex;gap:14px;align-items:center;padding:10px 16px;border-bottom:1px solid #26344e;flex-wrap:wrap;font-size:13px}
+.toolbar label{display:flex;gap:7px;align-items:center}.toolbar button,.memory button,.composer button{border:0;border-radius:9px;padding:9px 13px;background:#4d91d1;color:#06111e;font-weight:700;cursor:pointer}
+.messages{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px}.msg{padding:12px 15px;border-radius:14px;max-width:88%;white-space:pre-wrap;line-height:1.5;overflow-wrap:anywhere}.user{align-self:flex-end;background:#1c4770}.assistant{align-self:flex-start;background:#18263a}.error{border:1px solid #a34c4c}
+.composer{display:flex;gap:10px;padding:12px;border-top:1px solid #26344e}.composer textarea{flex:1;resize:vertical;min-height:48px;max-height:140px;border:1px solid #34445f;border-radius:12px;background:#0a1220;color:inherit;padding:12px;font:inherit}.composer button:disabled{opacity:.5}
+.memory{border-top:1px solid #26344e;padding:10px 14px;display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center}
+.memory input{min-width:0;border:1px solid #34445f;border-radius:8px;background:#0a1220;color:inherit;padding:9px}
+.memory small{grid-column:1/-1;color:#9fb4d1}.memory-list{display:flex;gap:6px;flex-wrap:wrap}.memory-list button{background:#253951;color:#dcecff}
+@media(max-width:560px){.app{height:96vh}.memory{grid-template-columns:1fr 1fr}.memory button{grid-column:1/-1}.msg{max-width:95%}}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="head"><span class="brand">AM NOVARA</span><input id="apiKey" type="password" autocomplete="off" placeholder="Bearer API key (if required)"><small id="status">Checking API…</small></header>
+<section class="toolbar">
+<label><input id="memoryConsent" type="checkbox"> Enable local memory (explicit opt-in)</label>
+<button id="refreshMemory" type="button">Refresh memory</button>
+<span id="memoryStatus">Memory is off</span>
+</section>
+<section class="messages" id="messages"><div class="msg assistant">NOVARA inference interface ready. Connect a trained checkpoint to begin.</div></section>
+<form class="composer" id="form"><textarea id="prompt" placeholder="Message NOVARA…" required></textarea><button id="send">Send</button></form>
+<section class="memory">
+<input id="memoryKey" maxlength="128" placeholder="Memory key">
+<input id="memoryValue" maxlength="4000" placeholder="Memory value">
+<button id="saveMemory" type="button">Save memory</button>
+<div class="memory-list" id="memoryList"></div>
+<small>Memory is saved only when you enable consent and press Save. This local-only API does not silently store chat messages. Never use it for passwords or secrets.</small>
+</section>
+</main>
 <script>
-let history=[];const form=document.querySelector('#form'),input=document.querySelector('#prompt'),messages=document.querySelector('#messages'),status=document.querySelector('#status'),send=document.querySelector('#send'),apiKey=document.querySelector('#apiKey');
-fetch('/health').then(r=>r.json()).then(()=>status.textContent='API online').catch(()=>status.textContent='API unavailable');
+const form=document.querySelector('#form'),input=document.querySelector('#prompt'),messages=document.querySelector('#messages'),status=document.querySelector('#status'),send=document.querySelector('#send'),apiKey=document.querySelector('#apiKey');
+const consent=document.querySelector('#memoryConsent'),memoryStatus=document.querySelector('#memoryStatus'),memoryKey=document.querySelector('#memoryKey'),memoryValue=document.querySelector('#memoryValue'),memoryList=document.querySelector('#memoryList');
+let history=[];
+function authHeaders(json=true){const h={};if(json)h['Content-Type']='application/json';if(apiKey.value)h.Authorization='Bearer '+apiKey.value;return h}
 function bubble(role,text=''){const el=document.createElement('div');el.className='msg '+role;el.textContent=text;messages.append(el);messages.scrollTop=messages.scrollHeight;return el}
-form.addEventListener('submit',async e=>{e.preventDefault();const prompt=input.value.trim();if(!prompt)return;input.value='';bubble('user',prompt);history.push({role:'user',content:prompt});const context=history.map(m=>(m.role==='user'?'User: ':'Assistant: ')+m.content).join('\\n')+'\\nAssistant:';const reply=bubble('assistant');send.disabled=true;
-try{const headers={'Content-Type':'application/json'};if(apiKey.value)headers.Authorization='Bearer '+apiKey.value;const response=await fetch('/v1/chat/completions',{method:'POST',headers,body:JSON.stringify({prompt:context,stream:true})});if(!response.ok)throw new Error('Request failed ('+response.status+')');const reader=response.body.getReader(),decoder=new TextDecoder();let buffer='';
-while(true){const {value,done}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});const events=buffer.split('\\n\\n');buffer=events.pop();for(const event of events){const line=event.split('\\n').find(x=>x.startsWith('data: '));if(!line)continue;const data=line.slice(6);if(data==='[DONE]')continue;const item=JSON.parse(data);if(item.error)throw new Error(item.error);reply.textContent+=item.choices?.[0]?.delta?.content||'';messages.scrollTop=messages.scrollHeight;}}history.push({role:'assistant',content:reply.textContent});}catch(err){reply.textContent='Error: '+err.message}finally{send.disabled=false;input.focus()}});
-</script></body></html>
+fetch('/health').then(r=>r.json()).then(d=>status.textContent='API online · '+d.security).catch(()=>status.textContent='API unavailable');
+consent.addEventListener('change',()=>{memoryStatus.textContent=consent.checked?'Consent enabled for manual memory actions':'Memory is off';if(!consent.checked)memoryList.replaceChildren()});
+form.addEventListener('submit',async e=>{
+ e.preventDefault();const content=input.value.trim();if(!content)return;
+ input.value='';bubble('user',content);history.push({role:'user',content});const reply=bubble('assistant');send.disabled=true;
+ try{
+  const response=await fetch('/v1/chat/messages',{method:'POST',headers:authHeaders(),body:JSON.stringify({messages:history,max_new_tokens:256,stream:true})});
+  if(!response.ok)throw new Error('Request failed ('+response.status+')');
+  const reader=response.body.getReader(),decoder=new TextDecoder();let buffer='';
+  while(true){const {value,done}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});const events=buffer.split('\n\n');buffer=events.pop();for(const event of events){const line=event.split('\n').find(x=>x.startsWith('data: '));if(!line)continue;const data=line.slice(6);if(data==='[DONE]')continue;const item=JSON.parse(data);if(item.error)throw new Error(item.error);reply.textContent+=item.choices?.[0]?.delta?.content||'';messages.scrollTop=messages.scrollHeight;}}
+  history.push({role:'assistant',content:reply.textContent});
+ }catch(err){reply.classList.add('error');reply.textContent='Error: '+err.message;history.pop()}finally{send.disabled=false;input.focus()}
+});
+async function memoryRequest(url,options={}){if(!consent.checked)throw new Error('Enable local memory consent first');const response=await fetch(url,{...options,headers:{...authHeaders(),...(options.headers||{})}});if(!response.ok)throw new Error('Memory API unavailable ('+response.status+'). It is restricted to local-only server mode.');return response.json()}
+async function refreshMemory(){try{const data=await memoryRequest('/v1/memory?enabled=true');memoryList.replaceChildren();for(const key of data.keys||[]){const b=document.createElement('button');b.type='button';b.textContent=key;b.addEventListener('click',async()=>{try{const d=await memoryRequest('/v1/memory/'+encodeURIComponent(key)+'?enabled=true');memoryValue.value=d.memory?.value||'';memoryKey.value=key}catch(e){memoryStatus.textContent=e.message}});memoryList.append(b)}memoryStatus.textContent=(data.keys||[]).length+' saved keys'}catch(e){memoryStatus.textContent=e.message}}
+document.querySelector('#refreshMemory').addEventListener('click',refreshMemory);
+document.querySelector('#saveMemory').addEventListener('click',async()=>{try{const key=memoryKey.value.trim(),value=memoryValue.value.trim();if(!key||!value)throw new Error('Enter both a key and a value');await memoryRequest('/v1/memory',{method:'POST',body:JSON.stringify({key,value,enabled:true})});memoryStatus.textContent='Memory saved';await refreshMemory()}catch(e){memoryStatus.textContent=e.message}});
+</script>
+</body></html>
