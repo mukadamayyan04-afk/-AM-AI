@@ -88,6 +88,6 @@ python -m novara.readiness \
 - 42M base checkpoint: absent.
 - SFT checkpoint: absent.
 - Final release: absent.
-- Last recorded full CPU CI: 127 passed, 0 failed on code commit `773ab17540570bb90d2b545c5961e6219bd8632a`. This is a test-suite result only, not a GPU or training result.
+- Latest verified CPU CI: **129 passed, 0 failed** on commit `23f394b3fd9f22d9b50cabbf39cae25c13ea9ca1` (GitHub Actions run `47508210987`). The uploaded readiness snapshot confirms 0/314 human reviews, zero pretraining/SFT approval records, no approved production corpus, no verified CUDA device, no base/SFT checkpoints and no release manifest. This is a CPU test-suite result only, not a GPU or training result.
 
 **Mega Stage 7 status: IN PROGRESS. Model is not ready until every exit criterion above is backed by real evidence.**
