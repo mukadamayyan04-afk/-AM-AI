@@ -35,6 +35,7 @@ A hosted API wrapper, a random checkpoint, a tiny pilot, or a model architecture
 
 - Added `src/novara/readiness.py`, a read-only readiness snapshot CLI. It reports the human-review queue, rights-register record counts, production-manifest state, verified CUDA-device evidence and required artifact presence.
 - Added `tests/test_stage7_readiness.py` to ensure empty approval registers, incomplete human review and a CUDA report with no device cannot be marked ready.
+- CI now generates `artifacts/model-readiness.json` on each test run and uploads it alongside the machine-readable pytest report.
 - Hardened the snapshot so SFT readiness requires an explicit successful SFT admission report, and release readiness requires the existing release validator to accept the complete manifest and hash/report evidence. Merely having a release-manifest file is not enough.
 - The snapshot is deliberately not an approval engine: existing corpus, rights, training and release validators remain authoritative. It cannot authenticate people or legal permission.
 
