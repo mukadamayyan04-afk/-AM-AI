@@ -60,3 +60,8 @@ PYTHONPATH=src python -m novara.data.audit \
 ## Work 2 — Dataset source-rights verification
 
 **Status: partial; no new source cleared for unconditional inclusion.** A preliminary source-rights triage is recorded in `docs/reports/dataset_source_rights_review.md`. IndicCorp v2, Sangraha and BPCC have publisher-level license declarations, but underlying source rights still need review. Sangraha components must remain separate; BPCC packaging terms do not clear underlying text, and IN-22 is evaluation-only. The exact pinned Simple-Stories-Eng-Hin card and generation provenance still need verification. Unverified Indic HPLT mirror remains blocked.
+
+
+## Work 3 — English dataset collection
+
+**Status: candidate identified; collection not started and source not approved.** A Project Gutenberg English subset distributed through Common Pile has record-level provenance fields and is documented as an unmodified copy of upstream commit `3cdf687`. The upstream card warns that some per-record license metadata may be inaccurate, so each work must be screened before ingestion. Candidate assessment: `docs/reports/english_corpus_candidate_review.md`. No records from this candidate have been added to training data.
