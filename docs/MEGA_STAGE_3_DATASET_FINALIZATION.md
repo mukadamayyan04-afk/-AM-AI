@@ -10,24 +10,28 @@
 
 | WP | Work item | Current status | Evidence / blocker |
 |---|---|---|---|
-| 1 | IndicCorp near-duplicate reconciliation | Verified for the surfaced candidate; sample-bounded | Reacquired the exact pinned sample, found both full records by SHA-256, confirmed identical Assamese text after removing only the leading decorative prefix, recreated the reviewed train file with the recorded SHA-256, and reran the audit. This does not prove the full corpus has no other near-duplicates. |
+| 1 | IndicCorp near-duplicate reconciliation | Full-split scan complete; manual review partial | Fingerprinted all 281,482 records. Nine formatting/navigation-only duplicate variants were removed from a derivative; 314 SimHash candidates remain, including 16 train/validation and 1 validation/validation pair. Two cross-split pairs are high-similarity and all remaining candidates still need adjudication. |
 | 2 | Publisher/source-rights review | Technical triage complete; approvals pending | Official cards/pages checked. No external publisher permission or legal clearance obtained. |
 | 3 | Rights approval register | Gate implemented; approvals pending | Builder now requires exact source/revision, explicit underlying-rights and pretraining flags, HTTPS URLs with a hostname, real ISO calendar date, attribution, and review scope. Zero approvals remain; corpus admission stays blocked. |
 | 4 | Restore/reacquire source artifacts | Complete for IndicCorp bounded sample | Reacquired the pinned 11-language sample; raw and prepared files are restored in the sandbox and remain git-ignored/quarantined. Other Stage 2 candidate source files are still absent. |
 | 5 | Per-source attribution and obligations | Partial | Component distinctions and source caveats are documented; record-level evidence is still required. |
 | 6 | English/Hinglish/code candidate clearance | Blocked | Gutenberg per-work review, HinGE upstream IITB terms, PHINC original-source/privacy review, and code repository snapshot/license verification remain. |
 | 7 | Indic-language source expansion | Blocked/conditional | IndicCorp v2 scope/source rights unresolved; Sangraha and BPCC require component-level upstream review; HPLT underlying web text rights remain conditional. |
-| 8 | Quality/privacy and benchmark contamination | Partial | IndicCorp reviewed-split quality and leakage audit rerun successfully. A pinned evaluation manifest is still unavailable; full privacy and candidate-source audits remain outstanding. |
+| 8 | Quality/privacy and benchmark contamination | Partial | Full IndicCorp near-duplicate scan and exact/group leakage checks completed. 314 candidates remain under review; a pinned evaluation manifest, full privacy audit and candidate-source audits are still outstanding. |
 | 9 | Final corpus snapshot | Blocked | No approved sources; do not populate train/validation. |
 | 10 | Coverage and balance report | Pending | Requires a rights-approved source inventory and reproducible data files. |
 
-## WP 1 — IndicCorp duplicate evidence reconciliation
+## WP 1 — IndicCorp full-split duplicate reconciliation
 
-The original audit surfaced one candidate in a 10,000-record sample. The bounded sample was reacquired from immutable revision `2d7285e6ce14fdb3fb2449c9f89427b9f582ac3f`; the original prepared train and validation SHA-256 values reproduced exactly. Both candidate records were found in the train split by their recorded text hashes. Full Assamese text comparison confirmed that, after Unicode NFC normalization, case-folding and removal of the leading decorative non-word prefix, the complete strings are identical. The kept record begins with a dash; the dropped variant begins with an arrow emoji.
+The exact bounded sample was reacquired from immutable revision `2d7285e6ce14fdb3fb2449c9f89427b9f582ac3f`. The initial Assamese dash/arrow variant was independently reproduced and resolved. The audit engine now supports `--near-duplicate-sample-limit 0`, which fingerprints every valid record across both splits rather than only the first 10,000 records.
 
-The original train file was left unchanged. A separate `train.reviewed.jsonl` derivative was created with 275,900 records and SHA-256 `58bab23c005073eca42a58f08994fa696e71db266f97e997134772d318f59423`, exactly matching the previously committed reviewed audit artifact. The validation file remained unchanged at 5,591 records. Re-running `novara.data.audit` against the reviewed derivative produced zero surfaced near-duplicate candidates in the 10,000-record sample, zero cross-split exact duplicates, zero group leakage, no missing provenance, and `passed=true`.
+The full scan covered **281,491** records in the prior reviewed derivative and surfaced 325 candidate pairs. Full-text review found 11 within-train pairs that became equivalent after conservative NFC/case-folding, navigation-prefix removal, punctuation-to-space normalization and whitespace collapse. Nine were formatting/navigation-only variants and were removed from a new derivative. Two were retained because whitespace changes may alter word boundaries and require native-language review.
 
-**WP 1 is complete for the single surfaced candidate and reproducible on the bounded sample.** The near-duplicate search remains sample-bounded and is not a guarantee that the full corpus contains no other near-duplicates. The candidate was train/train, not train/validation leakage. See `docs/reports/indiccorp_near_duplicate_reproduction.md` and `docs/reports/indiccorp_v2_sample_4m_x5_reviewed_quality_audit_reproduced.json`.
+The final reviewed derivative contains **275,891 train records** and has SHA-256 `b7b5facdb6239d86245bdbffb805ff3349ba686a5117361ddc4094318fbd30d3`. Validation remains **5,591 records**, SHA-256 `4c6a63d5661c895754d65356396af951afec4766ac0c57e623d814d5fc918ab5`. The full scan covered **281,482** records and surfaced **314** remaining candidate pairs: 297 train/train, 16 train/validation and 1 validation/validation. No exact train/validation duplicate hashes, group overlap or missing provenance were detected. Two train/validation candidates have text similarity ratios at or above 0.95; all 17 validation-involving candidates were inspected, but original URL/title/document identifiers are unavailable, so none were automatically removed. The remaining 297 train/train candidates are not all manually adjudicated.
+
+The audit's `passed=true` represents exact/group/provenance integrity only; it does not clear the near-duplicate candidate list. The pretraining launcher now performs a full-split scan and refuses to proceed while any candidate remains. This is a conservative gate, not a claim that every SimHash candidate is a true duplicate.
+
+Evidence: `docs/reports/indiccorp_full_near_duplicate_review.md`, redacted pair register `docs/reports/indiccorp_v2_sample_4m_x5_full_reviewed_audit_summary.json`, explicit keep/drop decisions `docs/reports/indiccorp_full_near_duplicate_decisions.json`, and reproduction tool `src/novara/data/reconcile_reviewed_duplicates.py`. The full local audit with source-text previews is not committed to the public repository.
 
 ## WP 2 — Source-rights review decisions
 
@@ -68,8 +72,10 @@ The original train file was left unchanged. A separate `train.reviewed.jsonl` de
 
 - `tests/test_stage2_work5_6.py`: 10 focused approval/data-quality tests passed.
 - `tests/test_stage3_dataset_finalization.py`: 3 evidence consistency tests passed.
+- `tests/test_duplicate_reconciliation.py`: 2 normalization safety tests passed; word boundaries are preserved.
 - `tests/test_source_rights_manifest.py`: fail-closed manifest assertion passed.
-- Python compilation passed for the updated builder and focused tests.
+- Full-scan fixture test passed: `near_duplicate_sample_limit=0` fingerprints both train and validation records and reports the expected candidate.
+- Python compilation passed for the updated audit, reconciliation, pretraining launcher and focused tests.
 - The full repository suite could not be run in this current sandbox because its Python interpreter lacks `pytest` and `numpy`; `unittest discover` also reports import errors for suites requiring those dependencies. Do not interpret the focused pass as a full-suite pass.
 
 ## Next execution gates
