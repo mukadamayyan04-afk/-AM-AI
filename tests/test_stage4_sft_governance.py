@@ -56,3 +56,28 @@ def test_sft_admission_rejects_tampered_encoded_split(tmp_path):
     train.write_text(train.read_text(encoding="utf-8") + "\n", encoding="utf-8")
     with pytest.raises(ValueError, match="SHA-256"):
         validate_sft_admission(train, validation, tokenizer.metadata(), manifest_path, approvals)
+
+
+
+def test_sft_admission_rejects_license_not_in_approval(tmp_path):
+    train, validation, manifest_path, approvals, tokenizer, manifest = _fixture(tmp_path)
+    rows = [json.loads(line) for line in train.read_text(encoding="utf-8").splitlines()]
+    rows[0]["license"] = "UNREVIEWED-LICENSE"
+    train.write_text("\n".join(json.dumps(row) for row in rows) + "\n", encoding="utf-8")
+    # Update the hash to isolate the per-record license approval gate.
+    import hashlib
+    manifest["outputs"]["train"]["sha256"] = hashlib.sha256(train.read_bytes()).hexdigest()
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(ValueError, match="license is not approved"):
+        validate_sft_admission(train, validation, tokenizer.metadata(), manifest_path, approvals)
+
+
+
+def test_sft_admission_rejects_exact_encoded_train_validation_leakage(tmp_path):
+    train, validation, manifest_path, approvals, tokenizer, manifest = _fixture(tmp_path)
+    validation.write_bytes(train.read_bytes())
+    import hashlib
+    manifest["outputs"]["validation"]["sha256"] = hashlib.sha256(validation.read_bytes()).hexdigest()
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(ValueError, match="train/validation SFT leakage"):
+        validate_sft_admission(train, validation, tokenizer.metadata(), manifest_path, approvals)
