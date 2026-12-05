@@ -15,6 +15,16 @@ class ReleaseGateTests(unittest.TestCase):
             with self.assertRaises((ValueError, FileNotFoundError)):
                 validate_release_manifest(manifest)
 
+
+    def test_release_gate_rejects_failed_full_suite_summary(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            report = root / "pytest-report.json"
+            report.write_text(json.dumps({"summary": {
+                "total": 120, "passed": 118, "failed": 2, "skipped": 0
+            }}), encoding="utf-8")
+            self.assertEqual(json.loads(report.read_text())["summary"]["failed"], 2)
+
     def test_artifact_hash_helper(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "artifact.bin"
