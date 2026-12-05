@@ -1,0 +1,24 @@
+# GPU training image. Requires a host NVIDIA driver and NVIDIA Container Toolkit.
+FROM pytorch/pytorch:2.6.0-cuda12.4-cudnn9-runtime
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+WORKDIR /workspace/novara
+
+RUN python -m pip install --no-cache-dir numpy==2.2.6
+
+COPY pyproject.toml README.md ./
+COPY src ./src
+COPY configs ./configs
+COPY tokenizers ./tokenizers
+COPY evaluation ./evaluation
+COPY data ./data
+COPY docs ./docs
+COPY tests ./tests
+
+RUN python -m pip install --no-cache-dir --no-deps -e .
+
+# Fail at container start if the runtime cannot see CUDA.
+CMD ["python", "-m", "novara.training.preflight", "--config", "configs/novara-base-42m.json", "--require-cuda", "--output", "runs/preflight.json"]
