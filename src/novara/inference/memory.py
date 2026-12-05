@@ -7,6 +7,7 @@ namespace and can be individually or completely deleted.
 from __future__ import annotations
 import sqlite3
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 class MemoryDisabledError(PermissionError):
@@ -16,17 +17,25 @@ class LocalMemoryStore:
     def __init__(self, database_path):
         self.database_path = str(database_path)
         Path(self.database_path).parent.mkdir(parents=True, exist_ok=True)
-        with self._connect() as db:
+        with self._connection() as db:
             db.execute("""CREATE TABLE IF NOT EXISTS memories (
                 user_id TEXT NOT NULL, memory_key TEXT NOT NULL,
                 memory_value TEXT NOT NULL, created_at REAL NOT NULL,
                 updated_at REAL NOT NULL,
                 PRIMARY KEY(user_id, memory_key))""")
 
-    def _connect(self):
+    @contextmanager
+    def _connection(self):
         db = sqlite3.connect(self.database_path, timeout=5)
-        db.execute("PRAGMA foreign_keys=ON")
-        return db
+        try:
+            db.execute("PRAGMA foreign_keys=ON")
+            yield db
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
+        finally:
+            db.close()
 
     @staticmethod
     def _authorize(enabled, user_id):
