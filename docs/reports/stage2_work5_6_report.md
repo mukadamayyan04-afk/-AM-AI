@@ -1,3 +1,5 @@
+# docs/reports/stage2_work5_6_report.md
+
 # AM NOVARA — Mega Stage 2 Work 5 + 6 Report
 
 **Audit date:** 2026-12-05  
@@ -26,7 +28,7 @@ Language counts: python=500, en=79, roman_hinglish=18,464.
 **Status: blocked — no source-level approvals.**
 
 - Created data/rights_approvals.json with an empty approval list and strict schema.
-- A record can be admitted only when an approval exactly matches source_id and immutable source_revision, is marked approved_for_training, and includes evidence URLs plus required attribution text.
+- A record can be admitted only when an approval exactly matches source_id and immutable source_revision, is marked approved_for_training, explicitly sets underlying_rights_reviewed=true and pretraining_permitted=true, supplies HTTPS evidence URLs, non-empty attribution text and review_scope, and includes an ISO-format review_date.
 - Built data/processed/final_corpus_v0.1.0/ with train.jsonl, validation.jsonl, and corpus_manifest.json.
 - Both train and validation files contain 0 records and have the SHA-256 of an empty file: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.
 - The quarantined deterministic exact-dedup derivative contains 19,026 records; the original raw files were not modified.
