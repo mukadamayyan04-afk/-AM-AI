@@ -108,7 +108,7 @@ def validate_sft_admission(train_jsonl, validation_jsonl, tokenizer_metadata,
                     raise ValueError(f"Missing per-record SFT provenance at {path}:{line_no}")
                 key = (source_id, revision)
                 if key not in approvals:
-                    raise ValueError(f"SFT source/revision is not approved: {source_id}@{revision}")
+                    raise ValueError(f"SFT source/revision lacks exact approved rights clearance: {source_id}@{revision}")
                 if license_name not in approvals[key]["approved_licenses"]:
                     raise ValueError(f"SFT license is not approved for {source_id}@{revision}: {license_name}")
                 record_key = hashlib.sha256(json.dumps(
