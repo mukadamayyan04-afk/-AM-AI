@@ -51,7 +51,7 @@ def validate_full_test_report(test_report: dict) -> dict:
     skipped = summary.get("skipped", 0)
     if (type(total) is not int or type(passed) is not int or type(failed) is not int
             or type(skipped) is not int or total < 1 or passed < 0 or failed < 0
-            or skipped < 0 or passed + failed + skipped > total or failed != 0):
+            or skipped < 0 or passed + failed + skipped != total or failed != 0):
         raise ValueError("Full test report is incomplete or contains failing tests")
     return {"total": total, "passed": passed, "failed": failed, "skipped": skipped}
 
@@ -70,7 +70,14 @@ def validate_evaluation_comparison(comparison: dict, baseline: dict, candidate: 
             raise ValueError(f"Evaluation comparison report does not match {key}")
     if baseline.get("benchmark_sha256") != candidate.get("benchmark_sha256"):
         raise ValueError("Baseline and SFT evaluation benchmark hashes differ")
-    if baseline.get("case_ids") != candidate.get("case_ids"):
+    baseline_ids = baseline.get("case_ids")
+    candidate_ids = candidate.get("case_ids")
+    if (not isinstance(baseline_ids, list) or not isinstance(candidate_ids, list)
+            or len(baseline_ids) != baseline.get("total")
+            or len(candidate_ids) != candidate.get("total")
+            or baseline.get("total") != candidate.get("total")):
+        raise ValueError("Baseline and SFT evaluation case counts are inconsistent")
+    if baseline_ids != candidate_ids:
         raise ValueError("Baseline and SFT evaluation case identities/order differ")
 
 
@@ -87,10 +94,8 @@ def validate_training_reports(base_training: dict, sft_training: dict,
         raise ValueError("SFT training run report does not confirm completed SFT")
     if sft_training.get("checkpoint_sha256") != sft_checkpoint_sha256:
         raise ValueError("SFT run report does not hash the exact release checkpoint")
-    if sft_training.get("base_checkpoint_sha256") not in {
-        base_run.get("latest_checkpoint_sha256"), base_run.get("best_checkpoint_sha256")
-    }:
-        raise ValueError("SFT run report does not identify the released base checkpoint")
+    if sft_training.get("base_checkpoint_sha256") != base_checkpoint_sha256:
+        raise ValueError("SFT run report does not identify the exact released base checkpoint")
 
 
 def validate_release_manifest(manifest_path: str | Path) -> dict:
