@@ -46,4 +46,14 @@ jobs:
         run: python -m compileall -q src tests
 
       - name: Run full test suite
-        run: python -m pytest -q
+        run: |
+          mkdir -p artifacts
+          python -m pytest -q --json-report --json-report-file=artifacts/pytest-report.json
+
+      - name: Upload full-suite evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: novara-pytest-report
+          path: artifacts/pytest-report.json
+          if-no-files-found: warn
