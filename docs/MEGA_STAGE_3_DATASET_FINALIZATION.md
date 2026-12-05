@@ -12,7 +12,7 @@
 |---|---|---|---|
 | 1 | IndicCorp near-duplicate reconciliation | Verified for the surfaced candidate; sample-bounded | Reacquired the exact pinned sample, found both full records by SHA-256, confirmed identical Assamese text after removing only the leading decorative prefix, recreated the reviewed train file with the recorded SHA-256, and reran the audit. This does not prove the full corpus has no other near-duplicates. |
 | 2 | Publisher/source-rights review | Technical triage complete; approvals pending | Official cards/pages checked. No external publisher permission or legal clearance obtained. |
-| 3 | Rights approval register | Blocked by evidence | `data/rights_approvals.json` has zero approvals. This is the correct fail-closed state. |
+| 3 | Rights approval register | Gate implemented; approvals pending | Builder now requires exact source/revision, explicit underlying-rights and pretraining flags, HTTPS URLs with a hostname, real ISO calendar date, attribution, and review scope. Zero approvals remain; corpus admission stays blocked. |
 | 4 | Restore/reacquire source artifacts | Complete for IndicCorp bounded sample | Reacquired the pinned 11-language sample; raw and prepared files are restored in the sandbox and remain git-ignored/quarantined. Other Stage 2 candidate source files are still absent. |
 | 5 | Per-source attribution and obligations | Partial | Component distinctions and source caveats are documented; record-level evidence is still required. |
 | 6 | English/Hinglish/code candidate clearance | Blocked | Gutenberg per-work review, HinGE upstream IITB terms, PHINC original-source/privacy review, and code repository snapshot/license verification remain. |
@@ -47,7 +47,7 @@ The original train file was left unchanged. A separate `train.reviewed.jsonl` de
 
 - `data/rights_approvals.json` currently contains **zero** approvals.
 - No third-party source is promoted to `approved_for_training`.
-- The corpus builder's approval predicate is now stricter: exact source/revision, `underlying_rights_reviewed=true`, `pretraining_permitted=true`, HTTPS evidence URLs, non-empty attribution and review scope, plus an ISO-format review date are all required.
+- The corpus builder's approval predicate is now stricter: exact source/revision, `underlying_rights_reviewed=true`, `pretraining_permitted=true`, HTTPS evidence URLs with a hostname, non-empty attribution and review scope, plus a valid ISO calendar date are all required. Invalid dates such as `2026-99-99` and malformed HTTPS URLs fail closed.
 - This is not a legal opinion or publisher permission. Ambiguous sources remain excluded until sufficient evidence is obtained and reviewed.
 - The current bounded IndicCorp sample and all Stage 2 candidate collections remain quarantined.
 
@@ -63,6 +63,14 @@ The original train file was left unchanged. A separate `train.reviewed.jsonl` de
 - PHINC dataset card: https://huggingface.co/datasets/LingoIITGN/PHINC
 - Common Pile Project Gutenberg filtered card: https://huggingface.co/datasets/common-pile/project_gutenberg_filtered
 - code-valid dataset card: https://huggingface.co/datasets/razhan/code-valid
+
+## Verification run
+
+- `tests/test_stage2_work5_6.py`: 10 focused approval/data-quality tests passed.
+- `tests/test_stage3_dataset_finalization.py`: 3 evidence consistency tests passed.
+- `tests/test_source_rights_manifest.py`: fail-closed manifest assertion passed.
+- Python compilation passed for the updated builder and focused tests.
+- The full repository suite could not be run in this current sandbox because its Python interpreter lacks `pytest` and `numpy`; `unittest discover` also reports import errors for suites requiring those dependencies. Do not interpret the focused pass as a full-suite pass.
 
 ## Next execution gates
 
