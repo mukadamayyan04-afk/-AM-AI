@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "corpus_name": "AM NOVARA",
+  "corpus_version": "0.1.0",
+  "status": "blocked_no_approved_sources",
+  "training_eligible_records": 0,
+  "quarantined_candidate_records": 19043,
+  "train_records": 0,
+  "validation_records": 0,
+  "files": {
+    "train": {
+      "path": "data/processed/final_corpus_v0.1.0/train.jsonl",
+      "records": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "validation": {
+      "path": "data/processed/final_corpus_v0.1.0/validation.jsonl",
+      "records": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "rights_approval_policy": "Exact source_id + immutable source_revision + approved_for_training + evidence_urls + attribution_text required",
+  "rights_approvals_loaded": 0,
+  "candidate_files": {
+    "code_valid_python.jsonl": {
+      "path": "data/raw/stage2_work3_4/code_valid_python.jsonl",
+      "records": 500,
+      "file_bytes": 4597916,
+      "sha256": "3e8eabde372f2171baa6e25fc0fe917a9a9bf36202b90dd91c2f93cef93c5ba3"
+    },
+    "english_commonpile_gutenberg_candidates.jsonl": {
+      "path": "data/raw/stage2_work3_4/english_commonpile_gutenberg_candidates.jsonl",
+      "records": 79,
+      "file_bytes": 18840271,
+      "sha256": "e5142cc8d7f6958b0ca0d188182ba2908f7ae5e26776016d1260f272fc54994a"
+    },
+    "english_gutenberg.jsonl": {
+      "path": "data/raw/stage2_work3_4/english_gutenberg.jsonl",
+      "records": 0,
+      "file_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hinge_human_hinglish.jsonl": {
+      "path": "data/raw/stage2_work3_4/hinge_human_hinglish.jsonl",
+      "records": 4795,
+      "file_bytes": 3156286,
+      "sha256": "6f207a6b840bb6c300e4c0990c8cda214bce6d0b3d33ed30f36f34e40648425e"
+    },
+    "phinc_hinglish.jsonl": {
+      "path": "data/raw/stage2_work3_4/phinc_hinglish.jsonl",
+      "records": 13669,
+      "file_bytes": 9380052,
+      "sha256": "e3c27249bf9cb8b05f70bed4c2c29603c8029fed40061c66bebe901cd11c3a3b"
+    }
+  },
+  "quarantine_deduplicated": {
+    "path": "data/processed/final_corpus_v0.1.0/quarantine_deduplicated.jsonl",
+    "records": 19026,
+    "dropped_exact_normalized_duplicates": 17,
+    "sha256": "8a0474a5802df3ee8e5939def163968eeaaf32c2af3e7e6477532b47c95a720c"
+  },
+  "excluded_sources": {
+    "razhan-code-valid-permissive-license-sample": 500,
+    "common-pile-project-gutenberg-candidate": 79,
+    "lingoiitgn-hinge-human-generated": 4795,
+    "lingoiitgn-phinc": 13669
+  },
+  "note": "No source was silently promoted. Candidate records remain in git-ignored raw storage; no unapproved text enters the train/validation snapshot."
+}
