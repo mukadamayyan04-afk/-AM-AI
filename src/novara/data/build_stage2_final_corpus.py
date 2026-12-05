@@ -66,6 +66,40 @@ def simhash(text: str) -> int:
             out |= 1 << bit
     return out
 
+def write_quarantine_snapshot(rows, output_dir: Path):
+    """Preserve every source row; surface exact-normalized groups for human review.
+
+    No row is deleted or promoted to train/validation by this helper.
+    """
+    output_dir.mkdir(parents=True, exist_ok=True)
+    grouped = defaultdict(list)
+    for index, (filename, line_no, row) in enumerate(rows):
+        digest = sha_bytes(norm(row["text"]).encode("utf-8"))
+        grouped[digest].append({
+            "file": filename, "row": line_no, "source_id": row.get("source_id"),
+            "source_revision": row.get("source_revision"),
+            "text_sha256": sha_bytes(row["text"].encode("utf-8")),
+        })
+    review_groups = [
+        {"normalized_text_sha256": digest, "records": members,
+         "status": "unresolved", "decision": None}
+        for digest, members in sorted(grouped.items()) if len(members) > 1
+    ]
+    snapshot = output_dir / "quarantine_all_records.jsonl"
+    with snapshot.open("w", encoding="utf-8") as handle:
+        for _, _, row in rows:
+            handle.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\\n")
+    queue = output_dir / "exact_duplicate_review_queue.json"
+    queue.write_text(json.dumps({
+        "schema_version": 1,
+        "policy": "NFC + casefold + whitespace normalization; candidate groups only; no automatic deletion",
+        "automatic_deletion": False,
+        "groups": review_groups,
+        "candidate_group_count": len(review_groups),
+    }, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+    return snapshot, queue, review_groups
+
+
 def load_rows(path: Path):
     rows = []
     with path.open("r", encoding="utf-8") as f:
@@ -251,26 +285,11 @@ def main():
         for band in range(4):
             buckets[(sig >> (band * 16)) & 0xffff].append(entry)
 
-    # Keep the original quarantine files untouched. Write a deterministic exact-deduped
-    # derivative that remains quarantined and is never treated as training-approved.
+    # Preserve every candidate row. Exact-normalized matches are review candidates,
+    # not automatic deletion decisions; originals and lineage remain intact.
     out.mkdir(parents=True, exist_ok=True)
-    deduped_path = out / "quarantine_deduplicated.jsonl"
-    seen_norm, deduped_rows, duplicate_decisions = set(), [], []
-    for filename, line_no, row in all_rows:
-        normalized_digest = sha_bytes(norm(row["text"]).encode("utf-8"))
-        if normalized_digest in seen_norm:
-            duplicate_decisions.append({"file": filename, "row": line_no,
-                                        "source_id": row.get("source_id"),
-                                        "normalized_text_sha256": normalized_digest,
-                                        "decision": "drop_exact_normalized_duplicate_keep_first"})
-            continue
-        seen_norm.add(normalized_digest)
-        deduped_rows.append(row)
-    with deduped_path.open("w", encoding="utf-8") as handle:
-        for row in deduped_rows:
-            handle.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
-    duplicate_review_path = out / "exact_duplicate_decisions.json"
-    duplicate_review_path.write_text(json.dumps({"policy": "NFC + casefold + whitespace normalization; keep first occurrence in sorted-file/line order", "automatic_decisions_not_human_legal_or_quality_review": True, "dropped_records": duplicate_decisions, "dropped_count": len(duplicate_decisions)}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    quarantine_path, duplicate_review_path, duplicate_review_groups = write_quarantine_snapshot(all_rows, out)
+    duplicate_review_count = sum(len(group["records"]) - 1 for group in duplicate_review_groups)
     train_path, val_path = out / "train.jsonl", out / "validation.jsonl"
     # Do not split records until there is an approved corpus and a split-by-lineage policy.
     train_path.write_text("", encoding="utf-8")
@@ -288,9 +307,10 @@ def main():
         "rights_approval_policy": "Exact source_id + immutable source_revision + approved_for_training + evidence_urls + attribution_text required",
         "rights_approvals_loaded": len(approvals),
         "candidate_files": file_stats,
-        "quarantine_deduplicated": {"path": str(deduped_path.relative_to(ROOT)), "records": len(deduped_rows), "dropped_exact_normalized_duplicates": len(duplicate_decisions), "sha256": sha_file(deduped_path)},
+        "quarantine_preserved": {"path": str(quarantine_path.relative_to(ROOT)), "records": len(all_rows), "sha256": sha_file(quarantine_path)},
+        "exact_duplicate_review_queue": {"path": str(duplicate_review_path.relative_to(ROOT)), "candidate_groups": len(duplicate_review_groups), "candidate_excess_records": duplicate_review_count, "sha256": sha_file(duplicate_review_path)},
         "excluded_sources": dict(source_counts),
-        "note": "No source was silently promoted. Candidate records remain in git-ignored raw storage; no unapproved text enters the train/validation snapshot."
+        "note": "No source was silently promoted. All candidate records remain in the quarantine snapshot; no exact-normalized candidate is automatically deleted and no unapproved text enters the train/validation snapshot."
     }
     (out / "corpus_manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     audit = {
@@ -305,9 +325,9 @@ def main():
         "exact_duplicate_excess_records": duplicate_rows,
         "cross_source_exact_duplicate_groups": sum(1 for group in duplicate_groups if len({item.get("source_id") for item in group}) > 1),
         "exact_duplicate_group_examples": duplicate_groups[:25],
-        "exact_duplicate_policy": "NFC + casefold + whitespace normalization; deterministic keep-first derivative is still quarantined; originals remain unchanged",
-        "exact_duplicate_decisions_path": str(duplicate_review_path.relative_to(ROOT)),
-        "exact_duplicate_decisions_sha256": sha_file(duplicate_review_path),
+        "exact_duplicate_policy": "NFC + casefold + whitespace normalization; groups are queued for human review; no automatic deletion; all source rows remain in quarantine",
+        "exact_duplicate_review_queue_path": str(duplicate_review_path.relative_to(ROOT)),
+        "exact_duplicate_review_queue_sha256": sha_file(duplicate_review_path),
         "near_duplicate": {
             "method": "64-bit SimHash over up to 128 evenly spaced normalized character 5-grams; LSH 4x16-bit bands; Hamming threshold <=3 followed by sampled 5-gram Jaccard >=0.80 and length-ratio >=0.50",
             "sampled_records": len(sample), "candidate_pairs_capped": len(near),
