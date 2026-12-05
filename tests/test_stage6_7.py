@@ -33,7 +33,7 @@ def test_sft_formatter_masks_prompt_and_trains(tmp_path):
     x,y=dataset.batch([0],tok.pad_token_id,torch.device("cpu"),16)
     assert x.shape==y.shape==(1,16)
     assert (y!=-100).any()
-    result=train_sft(cfg,str(prepared),str(tokenizer_path),str(tmp_path/"sft-run"),max_steps=1,batch_size=1,save_interval=1)
+    result=train_sft(cfg,str(prepared),str(tokenizer_path),str(tmp_path/"sft-run"),max_steps=1,batch_size=1,save_interval=1, allow_random_init=True, allow_unreviewed_data=True)
     assert result["steps"]==1
     assert (tmp_path/"sft-run"/"latest-sft.pt").exists()
 
