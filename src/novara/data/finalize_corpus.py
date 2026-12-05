@@ -35,6 +35,9 @@ def finalize_corpus(train_jsonl, validation_jsonl, dataset_manifest,
         expected = manifest.get("outputs", {}).get(split, {}).get("sha256")
         if not expected or _sha256(path) != expected:
             raise ValueError(f"{split} split hash does not match source manifest")
+        expected_count = manifest.get("counts", {}).get(f"{split}_records")
+        if type(expected_count) is not int or expected_count < 1:
+            raise ValueError(f"{split} split must contain at least one manifest-counted record")
 
     review = validate_review_register(review_register, expected_review_total)
     if not review["valid"]:
@@ -46,6 +49,11 @@ def finalize_corpus(train_jsonl, validation_jsonl, dataset_manifest,
     audit = audit_splits(train_path, validation_path, near_duplicate_sample_limit=0)
     if not audit.get("passed"):
         raise ValueError("Full-split dataset integrity audit failed")
+    for split in ("train", "validation"):
+        if audit.get("counts", {}).get(f"{split}_records", 0) < 1:
+            raise ValueError(f"Full-split audit found an empty {split} split")
+        if audit["counts"].get(f"{split}_records") != manifest["counts"][f"{split}_records"]:
+            raise ValueError(f"Full-split audit {split} record count does not match manifest")
     if audit.get("cross_split_exact_duplicate_count", 0):
         raise ValueError("Cross-split exact duplicates remain")
     if audit.get("cross_split_group_leakage_count", 0):
