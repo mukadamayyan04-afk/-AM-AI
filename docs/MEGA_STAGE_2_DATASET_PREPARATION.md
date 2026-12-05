@@ -4,12 +4,11 @@
 
 This is the current three-stage execution plan agreed with the user. It supersedes the earlier numbering in `MEGA_STAGE_2_TRAINING_INTELLIGENCE.md`; that older document is retained as historical planning/evidence.
 
-## Six work items
+## Six original work items (Work 3 and 4 executed together)
 
 1. IndicCorp near-duplicate manual review.
 2. Dataset licensing and source-rights verification.
-3. English dataset collection.
-4. Roman Hinglish and code dataset expansion.
+3+4. Combined English, Roman Hinglish and code dataset collection.
 5. Merge reviewed multilingual datasets into a versioned final corpus.
 6. Final cleaning, deduplication and quality audit.
 
@@ -49,24 +48,26 @@ PYTHONPATH=src python -m novara.data.audit \
 
 ## Remaining work
 
-- Work 2: source-level rights and license review across all candidate sources.
-- Work 3: acquire and review an English corpus with immutable revision, source provenance and compatible terms.
-- Work 4: acquire and review naturally authored Roman Hinglish and code sources; keep synthetic tokenizer seeds separate from pretraining data.
+- Work 3+4 gate: complete source-level rights, attribution, privacy and snapshot review for the newly collected candidates before any can enter training.
 - Work 5: merge only approved sources with source-aware weights/quotas and versioned manifests.
 - Work 6: run comprehensive exact and near-duplicate checks, contamination/leakage checks, language balance, quality filtering and final SHA-256 manifests.
 
-**No final training corpus is frozen, and no pretraining is authorized by completion of Work 1 alone.**
-
-## Work 2 — Dataset source-rights verification
-
-**Status: partial; no new source cleared for unconditional inclusion.** A preliminary source-rights triage is recorded in `docs/reports/dataset_source_rights_review.md`. IndicCorp v2, Sangraha and BPCC have publisher-level license declarations, but underlying source rights still need review. Sangraha components must remain separate; BPCC packaging terms do not clear underlying text, and IN-22 is evaluation-only. The exact pinned Simple-Stories-Eng-Hin card and generation provenance still need verification. Unverified Indic HPLT mirror remains blocked.
-
-
-## Work 3 — English dataset collection
-
-**Status: candidate identified; collection not started and source not approved.** A Project Gutenberg English subset distributed through Common Pile has record-level provenance fields and is documented as an unmodified copy of upstream commit `3cdf687`. The upstream card warns that some per-record license metadata may be inaccurate, so each work must be screened before ingestion. Candidate assessment: `docs/reports/english_corpus_candidate_review.md`. No records from this candidate have been added to training data.
+**No final training corpus is frozen. Completion of Work 1–4 collection/audit work does not authorize pretraining; only sources approved through the rights gate may enter Work 5.**
 
 
 ## Work 2 — Dataset licensing and source-rights verification
 
 **Status: complete as a technical source-rights triage and fail-closed intake policy; not legal clearance.** The full report is `docs/reports/dataset_source_rights_audit.md`. Source records in `data/sources.json` now carry explicit rights statuses and training decisions. IndicCorp v2 is conditional pilot only; Simple-Stories is held pending pinned README/generation lineage; Sangraha and BPCC components are blocked pending underlying-source clearance; Indic HPLT v2 packaging terms are verified but underlying web text rights remain conditional. BPCC IN-22 test sets are explicitly excluded from training. No source is marked as blanket legally cleared. Regression checks: **8 passed** across source-rights manifest, duplicate-review and dataset-audit tests.
+
+
+## Work 3 + 4 — Combined English, Roman Hinglish and code collection
+
+**Status: bounded candidate collection and first-pass technical audit complete; all new third-party data remains quarantined pending source-level rights review.** Full report: `docs/reports/stage2_work3_4_collection_report.md`.
+
+- English: 79 Common Pile Project Gutenberg records passed the English + Public Domain metadata filter from the first 100 rows. The source card warns that per-record metadata can be inaccurate; all remain quarantined pending per-work checks. Dataset-server rows were head-checked before/after because the endpoint does not accept historical revisions.
+- Roman Hinglish: 4,795 human-generated HinGE variants (WAC/PAC generated fields excluded) and 13,669 PHINC sentences collected at immutable dataset revisions. Both source cards declare CC-BY-4.0, but HinGE's upstream IITB corpus rights and PHINC's social-media source/privacy obligations still require review.
+- Code: 500 Python files from 500 unique repositories, selected from 1,000 scanned rows using a permissive-license allowlist and duplicate/test/generated filters. The source's license is repository-level and lacks an immutable repository snapshot; all rows remain candidates only.
+- Pattern-based privacy scrub removed handles, email addresses, URLs and long digit sequences from Hinglish text/translation fields; zero matching patterns remained in the final bounded sample. This is not a complete privacy or moderation audit.
+- Raw artifacts are in git-ignored `data/raw/stage2_work3_4/`; SHA-256 hashes and source revisions are recorded in the report JSON.
+
+**No new source is approved for final training by this work.** Work 5 may merge only sources that pass source-level approval; unresolved candidates must remain quarantined.
