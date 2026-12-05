@@ -1,3 +1,5 @@
+# tests/test_stage2_work5_6.py
+
 import importlib.util
 import unittest
 from pathlib import Path
@@ -16,8 +18,12 @@ class Stage2Work56Tests(unittest.TestCase):
         valid = [{
             "source_id": "dataset-a", "source_revision": "abc123",
             "status": "approved_for_training",
+            "underlying_rights_reviewed": True,
+            "pretraining_permitted": True,
             "evidence_urls": ["https://example.org/license"],
-            "attribution_text": "Dataset attribution"
+            "attribution_text": "Dataset attribution",
+            "review_scope": "model_pretraining",
+            "review_date": "2026-12-05"
         }]
         self.assertTrue(MODULE.approved(row, valid))
         self.assertFalse(MODULE.approved(row, []))
@@ -27,8 +33,12 @@ class Stage2Work56Tests(unittest.TestCase):
         wrong = [{
             "source_id": "dataset-a", "source_revision": "def456",
             "status": "approved_for_training",
+            "underlying_rights_reviewed": True,
+            "pretraining_permitted": True,
             "evidence_urls": ["https://example.org/license"],
-            "attribution_text": "Dataset attribution"
+            "attribution_text": "Dataset attribution",
+            "review_scope": "model_pretraining",
+            "review_date": "2026-12-05"
         }]
         self.assertFalse(MODULE.approved(row, wrong))
 
@@ -37,7 +47,37 @@ class Stage2Work56Tests(unittest.TestCase):
         weak = [{
             "source_id": "dataset-a", "source_revision": "abc123",
             "status": "approved_for_training", "evidence_urls": [],
-            "attribution_text": ""
+            "attribution_text": "", "underlying_rights_reviewed": True,
+            "pretraining_permitted": True, "review_scope": "model_pretraining",
+            "review_date": "2026-12-05"
+        }]
+        self.assertFalse(MODULE.approved(row, weak))
+
+    def test_approval_rejects_unreviewed_underlying_rights(self):
+        row = {"source_id": "dataset-a", "source_revision": "abc123"}
+        weak = [{
+            "source_id": "dataset-a", "source_revision": "abc123",
+            "status": "approved_for_training",
+            "evidence_urls": ["https://example.org/license"],
+            "attribution_text": "Dataset attribution",
+            "review_scope": "model_pretraining",
+            "review_date": "2026-12-05",
+            "underlying_rights_reviewed": False,
+            "pretraining_permitted": True
+        }]
+        self.assertFalse(MODULE.approved(row, weak))
+
+    def test_approval_rejects_non_https_evidence_and_invalid_date(self):
+        row = {"source_id": "dataset-a", "source_revision": "abc123"}
+        weak = [{
+            "source_id": "dataset-a", "source_revision": "abc123",
+            "status": "approved_for_training",
+            "underlying_rights_reviewed": True,
+            "pretraining_permitted": True,
+            "evidence_urls": ["http://example.org/license"],
+            "attribution_text": "Dataset attribution",
+            "review_scope": "model_pretraining",
+            "review_date": "not-a-date"
         }]
         self.assertFalse(MODULE.approved(row, weak))
 
