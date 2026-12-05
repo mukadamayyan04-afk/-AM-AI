@@ -1,7 +1,10 @@
 """Supervised instruction fine-tuning with assistant-only loss masking."""
 import argparse
 import json
+import math
 import random
+import os
+import tempfile
 from pathlib import Path
 
 import torch
@@ -51,12 +54,12 @@ class SFTDataset:
                 torch.tensor(ys, dtype=torch.long, device=device))
 
 
-def _evaluate(model, dataset, tokenizer, device, batch_size, max_batches=32):
+def _evaluate(model, dataset, tokenizer, device, batch_size, max_batches=None):
     model.eval()
     weighted_loss = 0.0
     supervised_tokens = 0
     with torch.no_grad():
-        limit = min(len(dataset.rows), batch_size * max_batches)
+        limit = len(dataset.rows) if max_batches is None else min(len(dataset.rows), batch_size * max_batches)
         for start in range(0, limit, batch_size):
             indices = list(range(start, min(start + batch_size, limit)))
             x, y = dataset.batch(indices, tokenizer.pad_token_id, device, model.config.max_seq_len)
@@ -75,9 +78,12 @@ def train_sft(config, train_jsonl, tokenizer_json, output_dir, max_steps=500,
               eval_interval=None, grad_clip=1.0, base_checkpoint=None,
               manifest_path=None, approvals_path="data/sft_rights_approvals.json",
               allow_random_init=False, allow_unreviewed_data=False):
-    eval_interval = eval_interval or save_interval
-    if min(max_steps, batch_size, save_interval, grad_accum, eval_interval) < 1 or learning_rate <= 0 or grad_clip <= 0:
-        raise ValueError("Training steps, batch sizes, intervals, learning rate and grad_clip must be positive")
+    eval_interval = save_interval if eval_interval is None else eval_interval
+    integer_settings = (max_steps, batch_size, save_interval, grad_accum, eval_interval)
+    if any(type(value) is not int or value < 1 for value in integer_settings):
+        raise ValueError("Training steps, batch sizes and intervals must be positive integers")
+    if not math.isfinite(learning_rate) or learning_rate <= 0 or not math.isfinite(grad_clip) or grad_clip <= 0:
+        raise ValueError("Learning rate and grad_clip must be finite positive numbers")
     if require_cuda and not torch.cuda.is_available():
         raise RuntimeError("CUDA is required for SFT, but no CUDA device is available.")
     random.seed(seed)
@@ -124,10 +130,16 @@ def train_sft(config, train_jsonl, tokenizer_json, output_dir, max_steps=500,
         prior_admission = prior_extra.get("sft_admission")
         if not allow_unreviewed_data and prior_admission != admission:
             raise ValueError("Resume checkpoint SFT data/approval identity differs from the active run")
+        prior_base_sha = prior_extra.get("base_checkpoint_sha256")
+        if base_checkpoint_sha256 is not None and prior_base_sha != base_checkpoint_sha256:
+            raise ValueError("Resume checkpoint was fine-tuned from a different base checkpoint")
         if base_checkpoint_sha256 is None:
-            base_checkpoint_sha256 = prior_extra.get("base_checkpoint_sha256")
+            base_checkpoint_sha256 = prior_base_sha
         start = int(state["step"])
-        best_val = state.get("best_val_loss") or best_val
+        if start >= max_steps:
+            raise ValueError("max_steps must be greater than the resume checkpoint step")
+        saved_best = state.get("best_val_loss")
+        best_val = saved_best if saved_best is not None else best_val
     history = out / "sft_metrics.jsonl"
     for step in range(start, max_steps):
         model.train()
@@ -144,6 +156,8 @@ def train_sft(config, train_jsonl, tokenizer_json, output_dir, max_steps=500,
             loss.backward()
             running += float(loss.detach().item())
         grad_norm = float(clip_grad_norm_(model.parameters(), grad_clip).item())
+        if not math.isfinite(grad_norm):
+            raise FloatingPointError("Non-finite SFT gradient norm")
         optimizer.step()
         completed = step + 1
         record = {"step": completed, "train_loss": running, "grad_norm": grad_norm,
@@ -169,14 +183,32 @@ def train_sft(config, train_jsonl, tokenizer_json, output_dir, max_steps=500,
         if completed % eval_interval == 0 or completed == max_steps:
             print(json.dumps(record), flush=True)
     completed_steps = max(0, max_steps - start)
-    return {"device": str(device), "steps": completed_steps,
-            "steps_completed": completed_steps, "global_step": max_steps,
-            "examples": len(train_data.rows),
-            "best_validation_loss": None if best_val == float("inf") else best_val,
-            "checkpoint": str(out / "latest-sft.pt"), "parameters": model.parameter_count(),
-            "base_checkpoint_sha256": base_checkpoint_sha256,
-            "train_jsonl_sha256": sha256_file(train_jsonl),
-            "sft_admission": admission}
+    result = {"schema_version": 1, "device": str(device),
+              "cuda_device_name": torch.cuda.get_device_name(0) if device.type == "cuda" else None,
+              "torch_version": torch.__version__, "steps": completed_steps,
+              "steps_completed": completed_steps, "global_step": max_steps,
+              "examples": len(train_data.rows), "parameters": model.parameter_count(),
+              "best_validation_loss": None if best_val == float("inf") else best_val,
+              "checkpoint": str(out / "latest-sft.pt"),
+              "base_checkpoint_sha256": base_checkpoint_sha256,
+              "train_jsonl_sha256": sha256_file(train_jsonl),
+              "validation_jsonl_sha256": sha256_file(eval_jsonl) if eval_jsonl else None,
+              "sft_admission": admission, "model_config": config.to_dict(), "seed": seed,
+              "batch_size": batch_size, "gradient_accumulation": grad_accum,
+              "learning_rate": learning_rate, "gradient_clip": grad_clip,
+              "max_steps": max_steps, "eval_interval": eval_interval,
+              "save_interval": save_interval}
+    fd, temporary_name = tempfile.mkstemp(prefix="sft-run-report.", suffix=".tmp", dir=out)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            json.dump(result, stream, indent=2, ensure_ascii=False, allow_nan=False)
+            stream.flush(); os.fsync(stream.fileno())
+        os.replace(temporary_name, out / "sft_run_report.json")
+    except Exception:
+        try: os.unlink(temporary_name)
+        except FileNotFoundError: pass
+        raise
+    return result
 
 
 def main():
