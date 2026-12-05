@@ -135,10 +135,10 @@ def create_app(runtime=None, api_key=None, allow_unauthenticated=None, rate_limi
             def events():
                 try:
                     for piece in engine.stream(prompt, **args):
-                        yield "data: " + json.dumps({"choices": [{"delta": {"content": piece}}]}) + "\\n\\n"
-                    yield "data: [DONE]\\n\\n"
+                        yield "data: " + json.dumps({"choices": [{"delta": {"content": piece}}]}) + "\n\n"
+                    yield "data: [DONE]\n\n"
                 except Exception:
-                    yield "data: " + json.dumps({"error": "Generation failed"}) + "\\n\\n"
+                    yield "data: " + json.dumps({"error": "Generation failed"}) + "\n\n"
             return StreamingResponse(events(), media_type="text/event-stream",
                                      headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
         try:
