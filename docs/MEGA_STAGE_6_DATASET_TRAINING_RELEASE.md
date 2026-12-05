@@ -277,3 +277,30 @@ These checks improve engineering integrity but do not substitute for the pending
 - WP8 release: **blocked**; no real baseline/SFT evaluation pair or release manifest.
 
 **Status: latest CPU engineering test suite is green; Stage 6 itself remains IN PROGRESS.** Human review, source-owner permissions and a verified GPU environment are external prerequisites, not tasks that can be truthfully marked complete by code changes alone.
+
+## Latest review-register integrity CI verification — 2026-12-05
+
+- Review sign-off now binds the review register to the exact corpus revision, train SHA-256, validation SHA-256 and full-audit candidate count.
+- Each candidate must identify both splits and both record SHA-256 hashes; duplicate candidate pairs are rejected.
+- Corpus finalization passes the prepared manifest's revision and split hashes into the sign-off validator.
+- Initial CI exposed three test-fixture issues (missing pair identity fields and an assertion that called the validator before entering the expected exception block). These were corrected in commits `89cd36f1ed1bdacc8b3bfc697635d122a8e7ca7e` and `773ab17540570bb90d2b545c5961e6219bd8632a`.
+- Latest CI: [47506513437](https://github.com/mukadamayyan04-afk/-AM-AI/actions/runs/47506513437)
+- Tested commit: `773ab17540570bb90d2b545c5961e6219bd8632a`.
+- Result: **success**; Python 3.11.18, CPU PyTorch 2.6.0, NumPy 2.2.6; compileall passed; full pytest suite **127 passed, 0 failed**.
+- This confirms engineering tests only. It does not authenticate reviewer qualifications or evidence URLs, grant legal rights, verify GPU training, or produce trained model weights.
+
+### Readiness decision
+
+**AM NOVARA is not yet a trained, ready-to-use independent language model.** The repository contains its architecture, native tokenizer, data/training pipelines, inference runtime, API/UI foundations, governance checks and release validator. The 42M model has not been trained; the earlier 2.43M CPU pilot was explicitly low quality and generated incoherent text. No verified base checkpoint or SFT checkpoint is available.
+
+Remaining release blockers:
+1. Qualified human adjudication and evidence for all 314 duplicate candidates.
+2. Exact-revision publisher/source-owner training permission; current pretraining and SFT approval registers both contain zero approvals.
+3. Approved, finalized production corpus with reproducible hashes and audits.
+4. Provisioned and verified CUDA GPU training environment.
+5. Actual 42M pretraining, then approved SFT training.
+6. Real checkpoint evaluation, final security/integrity checks and release manifest.
+
+A front-end or API wrapper around another provider could be shipped sooner, but that would not be the independently trained AM NOVARA model and must be labeled as a hosted-provider mode rather than NOVARA weights.
+
+**Current state: code and tests verified; model training and release blocked.**
