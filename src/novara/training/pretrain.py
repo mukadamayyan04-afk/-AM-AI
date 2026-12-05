@@ -181,6 +181,15 @@ def main():
         save_interval=args.save_interval, resume=args.resume,
         require_cuda=not args.allow_cpu_smoke,
     )
+    checkpoint_dir = Path(result["checkpoint_dir"])
+    latest_checkpoint = checkpoint_dir / "latest.pt"
+    best_checkpoint = checkpoint_dir / "best.pt"
+    if not latest_checkpoint.is_file() or not best_checkpoint.is_file():
+        raise RuntimeError("Training ended without both latest.pt and best.pt checkpoints")
+    result["latest_checkpoint"] = str(latest_checkpoint)
+    result["latest_checkpoint_sha256"] = sha256_file(latest_checkpoint)
+    result["best_checkpoint"] = str(best_checkpoint)
+    result["best_checkpoint_sha256"] = sha256_file(best_checkpoint)
     final = {
         "status": "training_completed",
         "preflight": report,
