@@ -81,6 +81,34 @@ class Stage2Work56Tests(unittest.TestCase):
         }]
         self.assertFalse(MODULE.approved(row, weak))
 
+    def test_approval_rejects_impossible_calendar_date(self):
+        row = {"source_id": "dataset-a", "source_revision": "abc123"}
+        weak = [{
+            "source_id": "dataset-a", "source_revision": "abc123",
+            "status": "approved_for_training",
+            "underlying_rights_reviewed": True,
+            "pretraining_permitted": True,
+            "evidence_urls": ["https://example.org/license"],
+            "attribution_text": "Dataset attribution",
+            "review_scope": "model_pretraining",
+            "review_date": "2026-99-99"
+        }]
+        self.assertFalse(MODULE.approved(row, weak))
+
+    def test_approval_rejects_https_without_hostname(self):
+        row = {"source_id": "dataset-a", "source_revision": "abc123"}
+        weak = [{
+            "source_id": "dataset-a", "source_revision": "abc123",
+            "status": "approved_for_training",
+            "underlying_rights_reviewed": True,
+            "pretraining_permitted": True,
+            "evidence_urls": ["https:///license"],
+            "attribution_text": "Dataset attribution",
+            "review_scope": "model_pretraining",
+            "review_date": "2026-12-05"
+        }]
+        self.assertFalse(MODULE.approved(row, weak))
+
     def test_simhash_is_deterministic(self):
         text = "Roman Hinglish deterministic tokenizer test sample"
         self.assertEqual(MODULE.simhash(text), MODULE.simhash(text))
