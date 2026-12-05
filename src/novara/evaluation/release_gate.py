@@ -6,6 +6,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from .tasks import _validate_report
+
 
 def sha256_file(path: str | Path) -> str:
     digest = hashlib.sha256()
@@ -110,7 +112,9 @@ def validate_release_manifest(manifest_path: str | Path) -> dict:
     base_eval = _json_report(root, doc.get("baseline_evaluation"), "baseline_evaluation")
     sft_eval = _json_report(root, doc.get("sft_evaluation"), "sft_evaluation")
     for label, report, expected in (("baseline", base_eval, base_sha), ("SFT", sft_eval, sft_sha)):
-        if report.get("schema_version") != 3 or report.get("model_run", {}).get("checkpoint_sha256") != expected:
+        _validate_report(report, label)
+        model_run = report.get("model_run")
+        if not isinstance(model_run, dict) or model_run.get("checkpoint_sha256") != expected:
             raise ValueError(f"{label} evaluation does not identify the exact release checkpoint")
     comparison = _json_report(root, doc.get("evaluation_comparison"), "evaluation_comparison")
     validate_evaluation_comparison(comparison, base_eval, sft_eval)
