@@ -121,3 +121,38 @@ This is AI-assisted triage, **not qualified native-human sign-off**. No records 
 - ProductOS remote sandbox execution is currently unavailable because its cycle credits are exhausted. GitHub repository updates remain available; no further shell tests were run in this turn.
 
 **WP4 status: CI recipe committed; execution and production GPU environment remain pending.**
+
+## Consolidated seven-workstream execution update — 2026-12-05
+
+The following engineering work has been committed. This is not a declaration that the external approvals or training outputs exist.
+
+| Workstream | Engineering work delivered | Evidence / remaining blocker |
+|---|---|---|
+| WP1 — candidate review | Added `src/novara/data/review_signoff.py` and tests; documented required reviewer evidence in `docs/STAGE_6_REVIEWER_GUIDE.md`. | Register still has 0 final human adjudications; all 314 need qualified reviewer attestations. Validator checks structure, not reviewer identity or linguistic correctness. |
+| WP2 — rights clearance | Added exact source + immutable revision pretraining-rights admission in `src/novara/data/pretraining_rights.py`; pretraining launcher now enforces it. | Both rights registers still contain 0 approvals. No publisher/source-owner permissions were received or invented. |
+| WP3 — pretraining corpus | Pretraining launcher now checks rights approvals in addition to manifest hashes, tokenizer identity, full-split duplicate/leakage audit and pilot-corpus restrictions. | No corpus admitted; IndicCorp v2 remains quarantined; 314 candidate decisions unresolved and source rights not cleared. |
+| WP4 — environment | Added `Dockerfile.cuda`, `docs/STAGE_6_GPU_TRAINING.md` and opt-in self-hosted `NOVARA GPU preflight` workflow. CPU CI dependencies and test workflow are pinned. | Requires a trusted NVIDIA GPU host/driver and runner registration. No GPU preflight has run. |
+| WP5 — base training | Existing 42M configuration and strict CUDA-required launcher retained; new rights gate is enforced before training. | No eligible corpus, no GPU evidence, no base checkpoint. Training was not started. |
+| WP6 — SFT corpus | Existing SFT manifest, per-record rights, privacy and encoded train/validation leakage gates retained; approval register JSON normalized for strict parsing. | SFT approvals remain 0; no approved SFT corpus exists. |
+| WP7 — SFT training | Existing trainer requires a real base checkpoint and approved SFT admission; CI regression test message corrected. | Blocked by missing base checkpoint and approved SFT data. No SFT run or checkpoint exists. |
+| WP8 — evaluation/release | Added `src/novara/evaluation/release_gate.py` and tests plus `docs/STAGE_6_RELEASE_GATE.md`; requires matching baseline/SFT benchmark and checkpoint hashes, passing full-suite evidence and data gates. | No trained checkpoints or evaluation reports exist, so no release manifest can pass yet. |
+
+### CI findings and repair
+
+- A full GitHub Actions run executed the test suite: **102 passed, 5 failed**.
+- Three failures were caused by JSON documents carrying a leading filename comment, making them invalid JSON. Removed those comment headers from the rights registers, source manifest and reviewed manual-review JSON.
+- One SFT governance test expected the diagnostic phrase `lack exact approved`; aligned the error message with the intended fail-closed diagnostic.
+- A fresh workflow run was queued after these fixes. Its result must be checked before claiming the suite passes.
+- Earlier successful compile step and dependency installation do not substitute for a passing test suite.
+
+### Current verified external blockers
+
+- Qualified human review: 0/314 signed decisions.
+- Pretraining source approvals: 0.
+- SFT source approvals: 0.
+- GPU preflight: not run; self-hosted GPU runner not yet available.
+- NOVARA Base 42M checkpoint: none.
+- SFT checkpoint: none.
+- Final release: blocked by the above.
+
+**Current status: engineering gates and tooling implemented; external review, legal permissions, GPU execution, model training and release remain incomplete.**
