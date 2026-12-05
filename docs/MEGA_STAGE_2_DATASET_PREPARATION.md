@@ -1,5 +1,3 @@
-# docs/MEGA_STAGE_2_DATASET_PREPARATION.md
-
 # AM NOVARA — Mega Stage 2: Dataset Preparation
 
 This is the current three-stage execution plan agreed with the user. It supersedes the earlier numbering in `MEGA_STAGE_2_TRAINING_INTELLIGENCE.md`; that older document is retained as historical planning/evidence.
@@ -49,8 +47,8 @@ PYTHONPATH=src python -m novara.data.audit \
 ## Remaining work
 
 - Work 3+4 gate: complete source-level rights, attribution, privacy and snapshot review for the newly collected candidates before any can enter training.
-- Work 5: merge only approved sources with source-aware weights/quotas and versioned manifests.
-- Work 6: run comprehensive exact and near-duplicate checks, contamination/leakage checks, language balance, quality filtering and final SHA-256 manifests.
+- Work 5: **blocked pending source-level approvals**. A fail-closed approval register and versioned corpus builder now exist; corpus v0.1.0 is intentionally empty because zero sources passed the exact source/revision approval gate.
+- Work 6: **technical audit completed with limitations** for the four available Work 3+4 candidate files. It found 15 normalized exact-duplicate groups (17 excess rows), 0 cross-source exact-duplicate groups, and 0 near-duplicate candidates in a 10,000-record bounded sample after stricter similarity filtering. Benchmark contamination was not tested because no evaluation manifest was available; IndicCorp prepared data was unavailable in this workspace and was not re-audited.
 
 **No final training corpus is frozen. Completion of Work 1–4 collection/audit work does not authorize pretraining; only sources approved through the rights gate may enter Work 5.**
 
@@ -71,3 +69,19 @@ PYTHONPATH=src python -m novara.data.audit \
 - Raw artifacts are in git-ignored `data/raw/stage2_work3_4/`; SHA-256 hashes and source revisions are recorded in the report JSON.
 
 **No new source is approved for final training by this work.** Work 5 may merge only sources that pass source-level approval; unresolved candidates must remain quarantined.
+
+
+## Work 5 + 6 — Versioned corpus build and final technical audit
+
+**Work 5 status: blocked by rights gate; Work 6 status: completed on available Work 3+4 candidate files with limitations.** Full report: `docs/reports/stage2_work5_6_report.md`.
+
+- Added `data/rights_approvals.json`; exact `source_id` + immutable `source_revision`, explicit `approved_for_training`, evidence URLs and attribution text are required before any record can enter training.
+- Built corpus snapshot v0.1.0. It contains 0 train records and 0 validation records because the approval register has 0 approvals. The empty-file SHA-256 for both splits is `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`.
+- Audited 19,043 candidate records from four available source files. 19,026 remain in a separate deterministic exact-deduplicated quarantine derivative; 17 excess rows across 15 normalized exact-duplicate groups were excluded from that derivative. Original raw files remain unchanged and git-ignored.
+- All detected exact duplicate groups were within PHINC; cross-source exact duplicate groups: 0. The bounded 10,000-record near-duplicate scan returned 0 candidates after the strict secondary similarity filter; this is not a corpus-wide guarantee.
+- Code sample syntax-only parse: 422 passed, 78 failed. Potential identifier-pattern matches were concentrated in code and require manual review; they are not confirmed personal data.
+- Focused standard-library tests: 6 passed; `py_compile` passed. Full pytest suite was not run because pytest is unavailable in the sandbox.
+- Benchmark contamination was not tested (no evaluation manifest). The git-ignored IndicCorp prepared data was not present in this workspace snapshot and was not re-audited.
+- Raw candidate data and processed JSONL outputs remain excluded from GitHub. Only code, policy, manifests, and reports are committed.
+
+**Stage 2 is not complete:** Work 5 still needs source-level rights approvals; Work 6 must be rerun with IndicCorp data restored and a pinned evaluation manifest before a final corpus freeze.
