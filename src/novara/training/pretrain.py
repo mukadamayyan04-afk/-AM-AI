@@ -14,6 +14,7 @@ from pathlib import Path
 
 from ..config import NovaraConfig
 from ..data.audit import audit_splits
+from ..data.pretraining_rights import validate_pretraining_rights
 from ..tokenizer import NovaraTokenizer, validate_tokenizer_config
 
 
@@ -55,11 +56,13 @@ def validate_dataset_manifest(manifest_path, train_path, validation_path) -> dic
 def validate_pretraining_inputs(config_path, tokenizer_path, train_jsonl,
                                 validation_jsonl, dataset_manifest,
                                 output_dir, require_cuda=True,
-                                allow_pilot_corpus=False) -> dict:
+                                allow_pilot_corpus=False,
+                                rights_approvals_path="data/rights_approvals.json") -> dict:
     config = NovaraConfig.from_json(config_path)
     tokenizer = NovaraTokenizer(tokenizer_path)
     tokenizer_identity = validate_tokenizer_config(tokenizer, config)
     dataset = validate_dataset_manifest(dataset_manifest, train_jsonl, validation_jsonl)
+    rights = validate_pretraining_rights(dataset_manifest, rights_approvals_path)
     # Pretraining admission requires an all-record near-duplicate scan, not the bounded 10k default.
     audit = audit_splits(train_jsonl, validation_jsonl, near_duplicate_sample_limit=0)
     if audit["counts"].get("train_records", 0) != dataset["counts"]["train_records"]:
@@ -93,6 +96,7 @@ def validate_pretraining_inputs(config_path, tokenizer_path, train_jsonl,
         "parameter_count": hardware["parameter_count"],
         "tokenizer": tokenizer_identity,
         "dataset": dataset,
+        "rights_admission": rights,
         "split_audit": {
             "passed": audit["passed"],
             "cross_split_exact_duplicate_count": audit["cross_split_exact_duplicate_count"],
@@ -115,6 +119,7 @@ def main():
     parser.add_argument("--train-jsonl", required=True)
     parser.add_argument("--validation-jsonl", required=True)
     parser.add_argument("--dataset-manifest", required=True)
+    parser.add_argument("--rights-approvals", default="data/rights_approvals.json")
     parser.add_argument("--tokenizer", default="tokenizers/novara_native_32k.json")
     parser.add_argument("--output-dir", default="runs/novara-base-42m")
     parser.add_argument("--max-steps", type=int, default=10000)
@@ -138,6 +143,7 @@ def main():
         args.dataset_manifest, args.output_dir,
         require_cuda=not args.allow_cpu_smoke,
         allow_pilot_corpus=args.allow_pilot_corpus,
+        rights_approvals_path=args.rights_approvals,
     )
     config = NovaraConfig.from_json(args.config)
     if args.allow_cpu_smoke and report["parameter_count"] >= 10_000_000:
