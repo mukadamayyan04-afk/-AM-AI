@@ -49,6 +49,11 @@ jobs:
       - name: Compile source and tests
         run: python -m compileall -q src tests
 
+      - name: Generate read-only model readiness snapshot
+        run: |
+          mkdir -p artifacts
+          python -m novara.readiness --output artifacts/model-readiness.json
+
       - name: Run full test suite
         run: |
           mkdir -p artifacts
@@ -59,5 +64,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: novara-pytest-report
-          path: artifacts/pytest-report.json
+          path: artifacts/*.json
           if-no-files-found: warn
