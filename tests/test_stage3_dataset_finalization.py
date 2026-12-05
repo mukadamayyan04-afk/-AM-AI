@@ -35,6 +35,8 @@ class Stage3DatasetFinalizationTests(unittest.TestCase):
         exclusions = set(sources["rights_audit"]["evaluation_exclusion"])
         self.assertIn("ai4bharat-bpcc:IN22-Gen", exclusions)
         self.assertIn("ai4bharat-bpcc:IN22-Conv", exclusions)
+        hinge = {item["id"]: item for item in sources["sources"]}["lingoiitgn-hinge-human-generated"]
+        self.assertEqual(hinge["rights_review"]["rights_status"], "upstream_noncommercial_and_component_rights_review_required")
 
 
 if __name__ == "__main__":
