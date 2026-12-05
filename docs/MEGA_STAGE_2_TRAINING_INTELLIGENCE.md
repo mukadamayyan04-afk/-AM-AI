@@ -1,3 +1,7 @@
+# docs/MEGA_STAGE_2_TRAINING_INTELLIGENCE.md
+
+# docs/MEGA_STAGE_2_TRAINING_INTELLIGENCE.md
+
 # AM NOVARA — Mega Stage 2: Training & Intelligence
 
 This stage contains six work packages. A package is only complete when its evidence gate is met; code scaffolding is not a substitute for a trained model.
@@ -63,40 +67,35 @@ Run only from a real NOVARA base checkpoint and an approved instruction dataset.
 
 No model-quality, reasoning, or safety capability claim should be made from tokenizer tests or pipeline checks.
 
-## WP 2A + WP 2B — Near-duplicate and source-rights review (2026-12-05)
+## WP 2A + WP 2B — Near-duplicate and source-rights review (updated 2026-12-05)
 
-### WP 2A — IndicCorp near-duplicate candidate
+### WP 2A — IndicCorp v2 near-duplicate reproduction
 
-- Rechecked the latest committed report `docs/reports/indiccorp_v2_sample_4m_x5_quality_audit.json`.
-- It reports one SimHash candidate among 10,000 sampled records. Both records are in the **training split**, have Hamming distance 0, and show the same Assamese sentence prefix. The visible samples differ in leading punctuation/emoji and truncation position.
-- This is strong evidence of a likely formatting/near-duplicate pair, but **not a verified full-record match**: the raw and prepared JSONL files are ignored by Git and were not present in the connected project sandbox during this review. The full records could therefore not be compared.
-- Decision: keep the pair flagged; do not claim manual verification is complete. Before final corpus freeze, retrieve the exact source records by their SHA-256 values (`a6b735adc9d7a1d86aadc4387d35c7d684cd02b4b37f90a1f7ba73f9cb0dbacc` and `8127d1006a13cf0e461e78621f1ca1e997d8e30f86da1660090059df6181becf`), compare full normalized text, and remove one only if it is confirmed duplicate. This is train/train duplication, not train/validation leakage.
+- Reacquired the bounded sample from immutable revision `2d7285e6ce14fdb3fb2449c9f89427b9f582ac3f` using five evenly spaced 4 MiB ranges per language across 11 Indic languages.
+- Reproduced the original prepared train and validation SHA-256 hashes exactly.
+- Located both surfaced Assamese candidate records by their recorded SHA-256 values in the train split (prepared lines 2,041 and 2,549).
+- Compared the complete strings. After Unicode NFC normalization, case-folding and removal of the leading decorative non-word prefix, the full strings are identical; one begins with a dash and the duplicate variant begins with an arrow emoji.
+- Kept the dash-prefixed record and removed the emoji-prefixed variant in a separate reviewed derivative. Original `train.jsonl` remains unchanged.
+- Reviewed training split: 275,900 records; SHA-256 `58bab23c005073eca42a58f08994fa696e71db266f97e997134772d318f59423`. This exactly matches the previously recorded reviewed artifact.
+- Re-ran the quality/split audit: zero surfaced near-duplicate candidates in the 10,000-record sample, zero cross-split exact duplicates, zero group leakage, no missing provenance, `passed=true`.
+- This resolves the single surfaced candidate. The near-duplicate search remains sample-bounded and is not a full-corpus guarantee. The pair was train/train, not train/validation leakage.
+- Reproduction details: `docs/reports/indiccorp_near_duplicate_reproduction.md`; rerun audit: `docs/reports/indiccorp_v2_sample_4m_x5_reviewed_quality_audit_reproduced.json`.
 
 ### WP 2B — Public source and licensing cross-check
 
-The project’s source-rights report was checked against current official dataset cards/pages:
-
-- **IndicCorp v2:** the exact pinned card declares CC0 for datasets created as part of the work. AI4Bharat’s general IndicCorp page says the corpus was scraped from thousands of web sources, mainly news, magazines and books, and displays a CC-BY-NC-4.0 license for IndicCorp. The general page does not explicitly identify v2, so this is a version/scope ambiguity, not proof that the v2 card is overridden. Keep the sample quarantined pending written publisher clarification for this exact revision and source-level rights.
-- **Sangraha:** official card declares CC-BY-4.0 and separates Verified, Unverified and Synthetic. The README describes web/PDF/audio-video-derived Verified material, existing-corpus-derived Unverified material, and Wikimedia-derived translated/transliterated Synthetic material. Keep components separate; repository-level CC-BY does not itself document every underlying work’s rights.
-- **BPCC:** official card distinguishes CC0 packaging from underlying text and explicitly says the publisher does not own the extracted text. Component-level upstream rights review remains required; IN-22 stays evaluation-only.
-- **HinGE:** official card declares CC-BY-4.0 and says the parallel English/Hindi source sentences come from the IITB English-Hindi corpus. The human-generated Hinglish field was selected, but upstream source obligations still need confirmation.
-- **PHINC:** official card declares CC-BY-4.0 and describes social-media code-mixed text. The declaration does not independently settle rights/privacy for every original social post.
-- **Common Pile Project Gutenberg:** its own card warns that inaccurate metadata and license laundering can mislabel individual documents. Verify each work against its original record and relevant jurisdiction; do not rely only on the row label.
+- **IndicCorp v2:** the exact pinned card declares CC0 for datasets created as part of the work. AI4Bharat's general IndicCorp page describes scraped web sources and displays CC-BY-NC-4.0, but does not explicitly scope that license to v2. Keep the sample quarantined pending written publisher clarification and source-level rights.
+- **Sangraha:** official card declares CC-BY-4.0 and separates Verified, Unverified and Synthetic components. Keep components separate; underlying source rights and attribution still require review.
+- **BPCC:** official card distinguishes CC0 packaging from underlying text and explicitly says the publisher does not own extracted text. Component-level upstream rights review remains required; IN-22 stays evaluation-only.
+- **HinGE:** official card declares CC-BY-4.0 and identifies the IITB English-Hindi corpus as the source. The official IITB page declares CC-BY-NC-4.0 and says constituent corpora retain their own licenses. Keep HinGE quarantined pending upstream non-commercial and component-level source/derivative review.
+- **PHINC:** official card declares CC-BY-4.0 and describes social-media code-mixed text. Original post provenance, privacy and moderation remain separate review requirements.
+- **Common Pile Project Gutenberg:** its own card warns that inaccurate metadata and license laundering can mislabel individual documents. Verify each work against its original record and relevant jurisdiction.
+- **Code-valid:** its card says licenses are repository-level, no repository snapshot date is provided, and generated/vendor files may remain. Verify each repository snapshot and license applicability.
+- **Simple-Stories-Eng-Hin:** exact pinned card and generation/source lineage remain unavailable for independent verification; keep on hold.
 
 ### Review outcome and gate
 
-- Technical source-rights triage is complete and documented; it is **not legal advice, legal clearance, or publisher permission**.
-- No reviewed third-party source is promoted to blanket-approved training status by this check.
-- IndicCorp v2, Sangraha, BPCC, HinGE, PHINC, code-valid and Project Gutenberg candidates remain subject to the specific source-level gates recorded in `docs/reports/dataset_source_rights_audit.md` and `data/sources.json`.
-- No external publisher confirmation was obtained in this review. Training intake remains fail-closed until rights and attribution evidence is documented.
-- Near-duplicate manual verification remains **blocked on access to the exact raw records**; do not freeze the corpus or silently discard a record based only on sampled text prefixes.
-
-### Official references checked
-
-- IndicCorp v2 pinned card: https://huggingface.co/datasets/ai4bharat/IndicCorpV2/blob/2d7285e6ce14fdb3fb2449c9f89427b9f582ac3f/README.md
-- AI4Bharat IndicCorp overview: https://indicnlp.ai4bharat.org/corpora/
-- Sangraha card: https://huggingface.co/datasets/ai4bharat/sangraha
-- BPCC card: https://huggingface.co/datasets/ai4bharat/BPCC
-- HinGE card: https://huggingface.co/datasets/LingoIITGN/HinGE
-- PHINC card: https://huggingface.co/datasets/LingoIITGN/PHINC
-- Common Pile Project Gutenberg card: https://huggingface.co/datasets/common-pile/project_gutenberg
+- The single IndicCorp near-duplicate candidate is now **reproduced and resolved** on the bounded sample.
+- Source-rights triage is documented, but it is **not legal advice, legal clearance, or publisher permission**.
+- `data/rights_approvals.json` remains empty. No third-party source is promoted to training-approved status.
+- IndicCorp v2 and all Stage 2 third-party candidates remain quarantined pending source-specific rights and attribution evidence.
+- The ProductOS sandbox is CPU-only; no 42M pretraining has been run. No model-quality, reasoning or safety capability claim is made.
