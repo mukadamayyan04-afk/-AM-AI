@@ -1,6 +1,8 @@
+# data/sources.json
+
 {
   "schema_version": 2,
-  "policy": "Track immutable revisions, dataset-card license declarations, source provenance, and training suitability separately. A repository license label does not establish rights in third-party underlying text.",
+  "policy": "Track immutable revisions, dataset-card license declarations, source provenance, and training suitability separately. A repository license label does not establish rights in third-party underlying text. Source-rights audit 2026-12-05: fail closed when underlying text rights are unclear; repository/packaging license is not blanket clearance for third-party text. See docs/reports/dataset_source_rights_audit.md.",
   "sources": [
     {
       "id": "ai4bharat-sangraha",
@@ -70,7 +72,12 @@
         "source_revision_pinned": false
       },
       "status": "blocked_for_current_intake; official dataset card reviewed; no Sangraha records imported",
-      "caveat": "The dataset card describes 251B tokens across 22 Indic languages and English and declares CC-BY-4.0. Component-specific origin and attribution still need review. Do not merge verified, unverified and synthetic components into one undifferentiated corpus. The datasets-server rows endpoint does not accept a revision selector; the intake script checks that the Hub head remains unchanged before writing, but this is weaker than downloading immutable revision-addressed files. The rows API attempt failed with a 422 scan-size limit (about 966 MB attempted versus 300 MB allowed), and first-rows returned 500; no records were retained from this source."
+      "caveat": "The dataset card describes 251B tokens across 22 Indic languages and English and declares CC-BY-4.0. Component-specific origin and attribution still need review. Do not merge verified, unverified and synthetic components into one undifferentiated corpus. The datasets-server rows endpoint does not accept a revision selector; the intake script checks that the Hub head remains unchanged before writing, but this is weaker than downloading immutable revision-addressed files. The rows API attempt failed with a 422 scan-size limit (about 966 MB attempted versus 300 MB allowed), and first-rows returned 500; no records were retained from this source.",
+      "rights_review": {
+        "rights_status": "blocked_component_level_source_review_required",
+        "rights_basis": "Hub card shows CC-BY-4.0, but Verified contains scraped/OCR/transcribed third-party works; Unverified derives from existing corpora; Synthetic derives from translated/transliterated Wikimedia.",
+        "training_decision": "Do not ingest any component until underlying source rights and attribution are mapped separately."
+      }
     },
     {
       "id": "simple-stories-eng-hin",
@@ -101,7 +108,12 @@
         "validation_records": 566
       },
       "caveat": "The README does not provide independent generation provenance or detailed source lineage. Treat this as a narrow pilot corpus, not a fully provenance-audited general-purpose pretraining corpus. The 32 MiB prefix is not the full dataset.",
-      "status": "bounded_pilot_imported; not sufficient alone for general foundation-model pretraining"
+      "status": "bounded_pilot_imported; not sufficient alone for general foundation-model pretraining",
+      "rights_review": {
+        "rights_status": "hold_pending_pinned_card_and_generation_lineage",
+        "rights_basis": "Existing manifest records MIT, but exact pinned README and independent generation/source lineage were not retrievable during audit; Hindi is described as translation of English.",
+        "training_decision": "No new ingestion until pinned card, authorship and translation lineage are verified."
+      }
     },
     {
       "id": "ai4bharat-bpcc",
@@ -126,7 +138,12 @@
         "IN22 evaluation sets must remain evaluation-only"
       ],
       "caveat": "Publisher notes it does not own all underlying text. Packaging license does not automatically clear source-level copyright.",
-      "status": "metadata_candidate; gated/raw file access unavailable in current project sandbox; not imported"
+      "status": "metadata_candidate; gated/raw file access unavailable in current project sandbox; not imported",
+      "rights_review": {
+        "rights_status": "blocked_underlying_component_rights_required",
+        "rights_basis": "Official card says CC0 applies to packaging and publisher does not own all extracted text; H-Wiki/H-Daily list CC-BY-4.0.",
+        "training_decision": "Review upstream component licenses individually; IN-22 test sets are evaluation-only and excluded from training."
+      }
     },
     {
       "id": "indic-hplt-v2-community-mirror",
@@ -137,8 +154,14 @@
         "Hindi",
         "and other Indic languages"
       ],
-      "license": "Unverified",
-      "status": "blocked_pending_license_verification"
+      "license": "CC0-1.0 declared by mirror; upstream HPLT v3 CC0 applies to packaging only; underlying web text rights remain conditional",
+      "status": "conditional_candidate_underlying_text_rights_not_cleared",
+      "rights_review": {
+        "license": "CC0-1.0 declared by mirror; upstream HPLT v3 CC0 applies to packaging only; underlying web text rights remain conditional",
+        "rights_status": "conditional_candidate_upstream_text_rights_not_cleared",
+        "rights_basis": "Upstream HPLT v3 says source text is extracted from Common Crawl/Internet Archive and HPLT does not own the text; CC0 applies to packaging. Users remain responsible for legal compliance; notice/takedown policy exists.",
+        "training_decision": "Candidate only; preserve crawl/source URLs, provenance and PII annotations; exclude unresolved/takedown-affected records."
+      }
     },
     {
       "id": "ai4bharat-indiccorp-v2",
@@ -260,6 +283,11 @@
           "token_stream_batch_test": "passed"
         },
         "coverage_caveat": "No English data in this IndicCorp sample; 69.3M training tokens is a small pilot and not enough for a robust 42M base model."
+      },
+      "rights_review": {
+        "rights_status": "conditional_pilot_only",
+        "rights_basis": "Official card declares CC0 for datasets created as part of the work; individual underlying source rights are not established for every sampled record.",
+        "training_decision": "Existing bounded pilot may remain quarantined for experiments; no blanket release or final-corpus clearance."
       }
     },
     {
@@ -277,6 +305,151 @@
       "license": "Original project-authored synthetic examples; no third-party text included",
       "status": "tokenizer_only_seed; excluded from language-model pretraining unless separately reviewed",
       "caveat": "Small authored seed to improve tokenizer coverage for Roman Hinglish and common programming syntax; not representative natural-language training data."
+    },
+    {
+      "id": "common-pile-project-gutenberg",
+      "name": "Common Pile Project Gutenberg English candidate slice",
+      "url": "https://huggingface.co/datasets/common-pile/project_gutenberg",
+      "revision": "01dc90a5002f8977c7fb03a372c14bca29c65cf1",
+      "languages": [
+        "English"
+      ],
+      "license": "Per-record metadata says Public Domain; source card warns per-record license metadata can be inaccurate",
+      "intake": {
+        "rows_scanned": 100,
+        "candidate_records": 79,
+        "output": "data/raw/stage2_work3_4/english_commonpile_gutenberg_candidates.jsonl",
+        "sha256": "e5142cc8d7f6958b0ca0d188182ba2908f7ae5e26776016d1260f272fc54994a",
+        "sampling": "first 100 dataset-server rows; English + Public Domain metadata only",
+        "revision_mode": "dataset-server rows API head-checked before and after; historical revision selector unavailable"
+      },
+      "status": "quarantined_candidate_not_approved_for_training",
+      "rights_review": {
+        "rights_status": "per_work_verification_required",
+        "rights_basis": "Common Pile card warns license laundering and inaccurate metadata can misclassify individual documents.",
+        "training_decision": "Do not train until each work is checked against its original Project Gutenberg record and applicable jurisdiction."
+      }
+    },
+    {
+      "id": "lingoiitgn-hinge-human-generated",
+      "name": "HinGE human-generated Roman Hinglish field",
+      "url": "https://huggingface.co/datasets/LingoIITGN/HinGE",
+      "revision": "e25a10382d9adb77f3a4f03b721fbd0a43c0de4c",
+      "languages": [
+        "Roman Hinglish",
+        "Hindi",
+        "English"
+      ],
+      "license": "CC-BY-4.0 declared by official dataset card; preserve attribution",
+      "intake": {
+        "source_rows": 1976,
+        "records": 4795,
+        "selected_field": "Human-generated Hinglish",
+        "excluded_fields": [
+          "WAC",
+          "PAC"
+        ],
+        "output": "data/raw/stage2_work3_4/hinge_human_hinglish.jsonl",
+        "sha256": "6f207a6b840bb6c300e4c0990c8cda214bce6d0b3d33ed30f36f34e40648425e"
+      },
+      "status": "candidate_only_upstream_source_rights_pending",
+      "rights_review": {
+        "rights_status": "upstream_parallel_source_review_required",
+        "rights_basis": "Dataset card identifies IITB English-Hindi parallel corpus as source sentences; CC-BY-4.0 declaration and upstream source rights must be checked separately.",
+        "training_decision": "Candidate only; retain attribution; do not merge into final training corpus until upstream source terms are confirmed."
+      }
+    },
+    {
+      "id": "lingoiitgn-phinc",
+      "name": "PHINC Roman Hinglish social-media parallel corpus",
+      "url": "https://huggingface.co/datasets/LingoIITGN/PHINC",
+      "revision": "44b5471df75e508b9d6fcdbcc93df04bb1e84056",
+      "languages": [
+        "Roman Hinglish",
+        "English"
+      ],
+      "license": "CC-BY-4.0 declared by official dataset card; preserve attribution",
+      "intake": {
+        "source_rows": 13738,
+        "records": 13669,
+        "output": "data/raw/stage2_work3_4/phinc_hinglish.jsonl",
+        "sha256": "e3c27249bf9cb8b05f70bed4c2c29603c8029fed40061c66bebe901cd11c3a3b",
+        "privacy_scrub": [
+          "social handles",
+          "email addresses",
+          "URLs",
+          "long digit sequences"
+        ]
+      },
+      "status": "candidate_only_social_source_rights_and_privacy_review_pending",
+      "rights_review": {
+        "rights_status": "source_rights_privacy_and_moderation_review_required",
+        "rights_basis": "Dataset describes social-media code-mixed text; card license alone does not independently establish all underlying source rights or privacy suitability.",
+        "training_decision": "Candidate only; do not merge until source-rights, privacy and content moderation review is complete."
+      }
+    },
+    {
+      "id": "razhan-code-valid",
+      "name": "code-valid filtered Python source-code candidate sample",
+      "url": "https://huggingface.co/datasets/razhan/code-valid",
+      "revision": "13d6991eab2b0ea535775b133d2565b8c3f31fc7",
+      "languages": [
+        "Python"
+      ],
+      "license": "Per-repository SPDX-style labels; no single blanket dataset license",
+      "intake": {
+        "rows_scanned": 1000,
+        "records": 500,
+        "unique_repositories": 500,
+        "license_allowlist": [
+          "apache-2.0",
+          "bsd-2-clause",
+          "bsd-3-clause",
+          "cc0-1.0",
+          "isc",
+          "mit",
+          "unlicense"
+        ],
+        "license_counts": {
+          "apache-2.0": 129,
+          "bsd-2-clause": 21,
+          "bsd-3-clause": 73,
+          "cc0-1.0": 2,
+          "isc": 2,
+          "mit": 268,
+          "unlicense": 5
+        },
+        "output": "data/raw/stage2_work3_4/code_valid_python.jsonl",
+        "sha256": "3e8eabde372f2171baa6e25fc0fe917a9a9bf36202b90dd91c2f93cef93c5ba3"
+      },
+      "status": "candidate_only_repo_license_snapshot_verification_pending",
+      "rights_review": {
+        "rights_status": "upstream_repository_verification_required",
+        "rights_basis": "Dataset card states license is per repository, not per file; no repository snapshot date is provided and some generated/vendor content may remain.",
+        "training_decision": "Candidate only; verify each repository license and immutable source snapshot before training."
+      }
     }
-  ]
+  ],
+  "rights_audit": {
+    "report": "docs/reports/dataset_source_rights_audit.md",
+    "review_date": "2026-12-05",
+    "scope": "publisher declarations, upstream source provenance, attribution obligations, training suitability",
+    "legal_clearance": "not_provided; technical triage only",
+    "intake_policy": "fail_closed_unless_source_rights_and_required_attribution_are_documented",
+    "evaluation_exclusion": [
+      "ai4bharat-bpcc:IN22-Gen",
+      "ai4bharat-bpcc:IN22-Conv"
+    ],
+    "notes": [
+      "CC0/CC-BY/MIT repository metadata does not necessarily grant rights to third-party underlying text.",
+      "Keep scraped, OCR, transcribed, translated, synthetic and naturally authored components separate.",
+      "Retain source URLs, immutable revisions, retrieval dates, hashes and attribution metadata."
+    ]
+  },
+  "stage2_work3_4_collection": {
+    "report": "docs/reports/stage2_work3_4_collection_report.md",
+    "manifest": "docs/reports/stage2_work3_4_collection_report.json",
+    "raw_directory": "data/raw/stage2_work3_4/",
+    "status": "candidate_collection_complete_all_new_sources_quarantined_pending_rights_review"
+  }
 }
