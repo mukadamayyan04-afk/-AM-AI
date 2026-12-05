@@ -53,6 +53,25 @@ class CorpusFinalizationTests(unittest.TestCase):
                             self.rights, self.output, expected_review_total=1)
         self.assertFalse(self.output.exists())
 
+    def test_empty_splits_cannot_be_finalized_as_production(self):
+        self.write_review(True)
+        approval = {
+            "source_id": "source-a", "source_revision": "rev-a",
+            "status": "approved_for_training",
+            "underlying_rights_reviewed": True, "pretraining_permitted": True,
+            "evidence_urls": ["https://publisher.example/permission"],
+            "attribution_text": "Attribution required by publisher",
+            "review_scope": "Exact immutable revision and pretraining",
+            "review_date": "2026-12-05",
+        }
+        self.rights.write_text(json.dumps({
+            "schema_version": 1, "approvals": [approval],
+        }), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "train split must contain"):
+            finalize_corpus(self.train, self.validation, self.manifest, self.review,
+                            self.rights, self.output, expected_review_total=1)
+        self.assertFalse(self.output.exists())
+
     def test_missing_publisher_approval_blocks_after_human_review(self):
         self.write_review(True)
         self.rights.write_text(json.dumps({"schema_version": 1, "approvals": []}), encoding="utf-8")
