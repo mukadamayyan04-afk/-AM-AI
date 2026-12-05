@@ -6,6 +6,7 @@ from typing import Literal
 from .runtime import NovaraRuntime
 from .security import SlidingWindowLimiter, bearer_token_matches, validate_server_security
 from .chat_features import prepare_chat_prompt
+from .memory import LocalMemoryStore
 
 _RUNTIME = None
 
@@ -59,6 +60,14 @@ def create_app(runtime=None, api_key=None, allow_unauthenticated=None, rate_limi
         source: str = Field(min_length=1, max_length=2000)
         text: str = Field(min_length=1, max_length=12000)
 
+    class MemoryWrite(BaseModel):
+        key: str = Field(min_length=1, max_length=128)
+        value: str = Field(min_length=1, max_length=4000)
+        enabled: bool
+
+    class MemoryConsent(BaseModel):
+        enabled: bool
+
     class ChatRequest(BaseModel):
         prompt: str | None = Field(default=None, max_length=12000)
         messages: list[ChatMessage] | None = Field(default=None, max_length=64)
@@ -72,6 +81,18 @@ def create_app(runtime=None, api_key=None, allow_unauthenticated=None, rate_limi
         seed: int | None = Field(default=None, ge=0)
         stream: bool = True
 
+    memory_store = None
+
+    def local_memory(request):
+        nonlocal memory_store
+        authorize(request)
+        if security_mode != "local_only":
+            raise HTTPException(status_code=403, detail="API memory is available only in local-only mode")
+        if memory_store is None:
+            db_path = os.getenv("NOVARA_MEMORY_DB", str(Path.home() / ".novara" / "memory.sqlite3"))
+            memory_store = LocalMemoryStore(db_path)
+        return memory_store
+
     @app.get("/health")
     def health():
         return {"status": "ok", "service": "AM NOVARA", "security": security_mode}
@@ -84,6 +105,46 @@ def create_app(runtime=None, api_key=None, allow_unauthenticated=None, rate_limi
                     "quantized": bool(getattr(engine, "quantized", False))}
         except Exception:
             raise HTTPException(status_code=503, detail="Model runtime is not ready")
+
+    @app.post("/v1/memory")
+    def memory_put(req: MemoryWrite, request: Request):
+        store = local_memory(request)
+        try:
+            return store.put("local", req.key, req.value, enabled=req.enabled)
+        except (ValueError, PermissionError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @app.get("/v1/memory")
+    def memory_list(enabled: bool, request: Request):
+        store = local_memory(request)
+        try:
+            return {"keys": store.list_keys("local", enabled=enabled)}
+        except PermissionError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @app.get("/v1/memory/{memory_key}")
+    def memory_get(memory_key: str, enabled: bool, request: Request):
+        store = local_memory(request)
+        try:
+            return {"memory": store.get("local", memory_key, enabled=enabled)}
+        except PermissionError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @app.delete("/v1/memory/{memory_key}")
+    def memory_delete(memory_key: str, req: MemoryConsent, request: Request):
+        store = local_memory(request)
+        try:
+            return store.delete("local", memory_key, enabled=req.enabled)
+        except PermissionError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @app.delete("/v1/memory")
+    def memory_clear(req: MemoryConsent, request: Request):
+        store = local_memory(request)
+        try:
+            return store.clear("local", enabled=req.enabled)
+        except PermissionError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
 
     @app.get("/v1/models")
     def models(request: Request):
