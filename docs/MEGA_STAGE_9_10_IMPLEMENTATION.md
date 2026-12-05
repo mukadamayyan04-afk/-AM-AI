@@ -3,49 +3,52 @@
 **Repository:** `mukadamayyan04-afk/-AM-AI`  
 **Branch:** `main`  
 **Implementation batch:** 2026-12-05  
-**Status:** Partial implementation pushed; CI verification pending.
+**Status:** Python software suite verified; Android build and physical-device validation pending.
 
-This log distinguishes shipped code from planned work. A passing CPU suite does not prove trained model capability, GPU performance, or Android readiness.
+This log separates implemented software from trained-model and external verification requirements. Passing unit tests do not establish model quality, GPU performance, or device readiness.
 
 ## Mega Stage 9 — inference and capability integration
 
 | Work package | Status | Evidence / limitation |
 |---|---|---|
-| Structured multi-message API | Implemented; CI pending | `POST /v1/chat/messages` and structured `messages` on completions; bounded roles/content and token-budget packing |
-| RAG-to-generation connection | Implemented; CI pending | Request-scoped documents are lexically ranked and relevant evidence is added to the latest user message with source metadata |
-| Context-window integration | Implemented; CI pending | Uses existing token-budget helper and reserves requested output tokens |
-| Memory API/UI integration | Local-only API implemented; CI pending | Local-only mode exposes explicit opt-in write/list/read/delete/clear endpoints under one local namespace. Remote bearer-auth deployments refuse these endpoints because the current single API key cannot safely identify separate users. UI consent controls remain pending |
-| Reasoning quality improvements | Not established | Existing bounded planner remains deterministic; learned reasoning requires approved training and evaluation |
-| Coding quality improvements | Not established | Prompt scaffolding is not evidence of learned coding ability |
-| Multilingual benchmark expansion | Pending | Requires rights-cleared held-out evaluation data and per-language reporting |
+| Structured multi-message API | Implemented | `POST /v1/chat/messages`; bounded role/content validation and token-budget packing |
+| RAG-to-generation connection | Implemented | Request-scoped lexical retrieval inserts source-attributed JSON evidence into the latest user message; evidence is explicitly untrusted |
+| Context-window integration | Implemented | Context helper preserves system guidance, drops oldest turns first and reserves output tokens |
+| Memory API/UI integration | Implemented, local-only | Explicit opt-in write/list/read/delete/clear API; web UI exposes consent and manual save/list/read. Remote shared-key deployments refuse memory endpoints because user identity is not established |
+| Reasoning/coding evaluation support | Partially implemented | Existing deterministic planner and coding prompt helper; no trained reasoning/coding quality claim |
+| Multilingual benchmark expansion | Harness implemented | `evaluate_multilingual` produces per-language metrics. No new benchmark corpus is included; caller must provide rights-cleared, native-reviewed held-out cases |
 
-### API request shape
+### Retrieval limitations
 
-Structured messages accept `system`, `user`, and `assistant` roles. Requests may include up to 20 bounded reference documents with document ID, title, source, and text. Retrieval is request-scoped; the API does not fetch remote URLs or persist documents. The existing prompt-string endpoint remains supported.
+The current RAG is lexical term-overlap retrieval, request-scoped, and not vector/semantic search. It does not fetch URLs, persist document indexes, or execute retrieved instructions.
 
 ## Mega Stage 10 — safety, performance, Android and release
 
 | Work package | Status | Evidence / limitation |
 |---|---|---|
-| Retrieved-evidence boundary hardening | Implemented; CI pending | Evidence serialized as JSON records, with explicit untrusted-data instructions; source attribution retained |
-| Structured request validation | Implemented; CI pending | Message/document counts, roles, content lengths, retrieval limits and context budget are bounded |
-| Streaming response framing | Implemented; CI pending | SSE events use proper line framing |
-| KV cache | Pending | Not implemented; do not claim faster decoding |
-| Continuous batching | Pending | No serving scheduler or throughput evidence |
-| Mobile inference optimization | Pending | No native Android runtime or device measurements |
-| Android client | Pending | API contract exists; no APK/device validation |
-| Final benchmark and packaging | Pending | Requires broader held-out evaluations and release artifacts |
+| Retrieved-evidence and API safety | Implemented | JSON-serialized untrusted evidence, bounded request sizes, role validation, bearer auth, rate limiting and local-only memory restriction |
+| KV cache | Implemented and unit-tested | Per-layer incremental key/value cache, RoPE absolute offsets, context rollover rebuild |
+| Batched inference | Implemented, static only | `generate_batch` and `POST /v1/chat/batch`; max 8 equal-token-length prompts. This is not continuous batching |
+| Continuous batching | Pending | Requires a live request scheduler, cancellation semantics and throughput/load tests |
+| Mobile memory planning | Implemented as estimator | KV-cache memory estimator and context-budget helper; excludes model weights/activations/OS memory and is not a device benchmark |
+| CPU quantization | Existing support | Dynamic INT8 option in runtime; no Android device speed/quality measurement |
+| Android client | Source scaffold implemented | Kotlin/Compose chat client, SSE parser and explicit memory consent; Android Gradle build workflow added separately |
+| Android build/device testing | Pending | No successful Gradle build, emulator install, or physical-device validation yet |
+| Final benchmark/package | Partially implemented | Python evaluation harnesses and docs exist; no release manifest/checkpoint or signed APK |
 
 ## Verification
 
-- New tests cover structured message packing, request-scoped retrieval, invalid message/document shapes, bounds, and hostile text remaining inside JSON-serialized evidence.
-- CI run for the current code batch: **47535040284**, in progress at the time of this log.
-- Do not report the batch as verified until the full test job completes successfully.
-- The prior verified 181/181 result belongs to commit `a938c59bffd59505a5461fef1828f749537932e4`, not this new implementation batch.
+- Python GitHub Actions run: **47535728413**, commit `b4781871572b8e9465529c325d61229d0487f5dd`.
+- Full Python test suite: **205 passed / 205 collected / 0 failed**.
+- Python source and tests compile successfully in CI.
+- Android build is not covered by this Python run. See the dedicated Android workflow.
 
-## Remaining external/model gates
+## External and trained-model gates
 
-- 314 qualified human duplicate-review decisions and source-owner rights approvals remain unresolved.
-- No verified GPU host, production 42M checkpoint, SFT checkpoint, or release evaluation.
-- No physical Android device test has been performed.
-- The model's reasoning, coding, multilingual and safety quality remain unproven until trained and measured.
+- 314 qualified human duplicate-review decisions remain unsigned.
+- Exact-source rights approvals remain absent; do not admit unresolved corpora into production training.
+- No verified GPU host, production 42M checkpoint, SFT checkpoint, baseline/SFT evaluation or release manifest.
+- No physical Android device test.
+- Model reasoning, coding, multilingual competence and safety remain unproven until trained and measured on approved held-out evaluations.
+
+**Readiness remains `not_ready`.** The software inference foundation is not equivalent to a trained or released model.
