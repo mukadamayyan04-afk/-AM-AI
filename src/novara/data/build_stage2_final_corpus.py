@@ -1,3 +1,5 @@
+# src/novara/data/build_stage2_final_corpus.py
+
 """Build a fail-closed NOVARA corpus snapshot and audit quarantined candidates.
 
 No candidate is eligible unless data/rights_approvals.json contains an exact
@@ -86,12 +88,29 @@ def load_approvals():
     return payload["approvals"]
 
 def approved(row, approvals):
+    """Require an exact revision and explicit underlying-rights/pretraining evidence."""
     for item in approvals:
-        if (item.get("source_id") == row.get("source_id")
+        evidence = item.get("evidence_urls")
+        valid_evidence = (
+            isinstance(evidence, list)
+            and bool(evidence)
+            and all(isinstance(url, str) and url.startswith("https://") for url in evidence)
+        )
+        review_date = item.get("review_date")
+        valid_date = isinstance(review_date, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", review_date)
+        if (
+            item.get("source_id") == row.get("source_id")
             and item.get("source_revision") == row.get("source_revision")
             and item.get("status") == "approved_for_training"
-            and item.get("evidence_urls")
-            and item.get("attribution_text")):
+            and item.get("underlying_rights_reviewed") is True
+            and item.get("pretraining_permitted") is True
+            and valid_evidence
+            and isinstance(item.get("attribution_text"), str)
+            and bool(item.get("attribution_text").strip())
+            and isinstance(item.get("review_scope"), str)
+            and bool(item.get("review_scope").strip())
+            and valid_date
+        ):
             return True
     return False
 
