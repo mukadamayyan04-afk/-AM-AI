@@ -65,3 +65,8 @@ PYTHONPATH=src python -m novara.data.audit \
 ## Work 3 — English dataset collection
 
 **Status: candidate identified; collection not started and source not approved.** A Project Gutenberg English subset distributed through Common Pile has record-level provenance fields and is documented as an unmodified copy of upstream commit `3cdf687`. The upstream card warns that some per-record license metadata may be inaccurate, so each work must be screened before ingestion. Candidate assessment: `docs/reports/english_corpus_candidate_review.md`. No records from this candidate have been added to training data.
+
+
+## Work 2 — Dataset licensing and source-rights verification
+
+**Status: complete as a technical source-rights triage and fail-closed intake policy; not legal clearance.** The full report is `docs/reports/dataset_source_rights_audit.md`. Source records in `data/sources.json` now carry explicit rights statuses and training decisions. IndicCorp v2 is conditional pilot only; Simple-Stories is held pending pinned README/generation lineage; Sangraha and BPCC components are blocked pending underlying-source clearance; Indic HPLT v2 packaging terms are verified but underlying web text rights remain conditional. BPCC IN-22 test sets are explicitly excluded from training. No source is marked as blanket legally cleared. Regression checks: **8 passed** across source-rights manifest, duplicate-review and dataset-audit tests.
