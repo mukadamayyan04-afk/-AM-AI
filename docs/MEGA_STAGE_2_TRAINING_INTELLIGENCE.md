@@ -69,17 +69,16 @@ No model-quality, reasoning, or safety capability claim should be made from toke
 
 ## WP 2A + WP 2B — Near-duplicate and source-rights review (updated 2026-12-05)
 
-### WP 2A — IndicCorp v2 near-duplicate reproduction
+### WP 2A — IndicCorp v2 full-split near-duplicate review
 
 - Reacquired the bounded sample from immutable revision `2d7285e6ce14fdb3fb2449c9f89427b9f582ac3f` using five evenly spaced 4 MiB ranges per language across 11 Indic languages.
-- Reproduced the original prepared train and validation SHA-256 hashes exactly.
-- Located both surfaced Assamese candidate records by their recorded SHA-256 values in the train split (prepared lines 2,041 and 2,549).
-- Compared the complete strings. After Unicode NFC normalization, case-folding and removal of the leading decorative non-word prefix, the full strings are identical; one begins with a dash and the duplicate variant begins with an arrow emoji.
-- Kept the dash-prefixed record and removed the emoji-prefixed variant in a separate reviewed derivative. Original `train.jsonl` remains unchanged.
-- Reviewed training split: 275,900 records; SHA-256 `58bab23c005073eca42a58f08994fa696e71db266f97e997134772d318f59423`. This exactly matches the previously recorded reviewed artifact.
-- Re-ran the quality/split audit: zero surfaced near-duplicate candidates in the 10,000-record sample, zero cross-split exact duplicates, zero group leakage, no missing provenance, `passed=true`.
-- This resolves the single surfaced candidate. The near-duplicate search remains sample-bounded and is not a full-corpus guarantee. The pair was train/train, not train/validation leakage.
-- Reproduction details: `docs/reports/indiccorp_near_duplicate_reproduction.md`; rerun audit: `docs/reports/indiccorp_v2_sample_4m_x5_reviewed_quality_audit_reproduced.json`.
+- Reproduced the original prepared train and validation SHA-256 hashes exactly. The first Assamese dash/arrow duplicate variant was confirmed and removed from a derivative.
+- Added a full-split mode to `novara.data.audit` (`--near-duplicate-sample-limit 0`) and updated the pretraining launcher to require a full scan and refuse unresolved candidate pairs.
+- Full scan of the earlier reviewed set fingerprinted 281,491 records and surfaced 325 candidate pairs. Nine additional within-train punctuation/navigation/spacing-only variants were confirmed and removed from a separate derivative. Two other candidates were retained because the difference changes word boundaries and needs native-language review.
+- Final reviewed train: 275,891 records, SHA-256 `b7b5facdb6239d86245bdbffb805ff3349ba686a5117361ddc4094318fbd30d3`. Validation remains 5,591 records, SHA-256 `4c6a63d5661c895754d65356396af951afec4766ac0c57e623d814d5fc918ab5`.
+- Full scan of the final derivative fingerprinted 281,482 records and surfaced 314 candidates: 297 train/train, 16 train/validation, 1 validation/validation. There were zero exact cross-split duplicate hashes, zero group overlap and zero missing provenance. Two train/validation pairs have SequenceMatcher similarity at or above 0.95; all validation-involving candidates were inspected, but none were automatically removed because source URLs/document IDs are unavailable and template-like records may encode different place-specific facts.
+- The 297 train/train candidate pairs have not all been manually adjudicated. The base audit's `passed=true` does not clear these near-duplicate candidates.
+- Evidence: `docs/reports/indiccorp_full_near_duplicate_review.md`, redacted pair register `docs/reports/indiccorp_v2_sample_4m_x5_full_reviewed_audit_summary.json`, explicit keep/drop decisions `docs/reports/indiccorp_full_near_duplicate_decisions.json`, and reproduction tool `src/novara/data/reconcile_reviewed_duplicates.py`. Full local audit output with text previews is not committed.
 
 ### WP 2B — Public source and licensing cross-check
 
@@ -94,7 +93,7 @@ No model-quality, reasoning, or safety capability claim should be made from toke
 
 ### Review outcome and gate
 
-- The single IndicCorp near-duplicate candidate is now **reproduced and resolved** on the bounded sample.
+- The initial surfaced duplicate and nine additional formatting/navigation-only variants are **reproduced and removed from a separate reviewed derivative**. Full-split scan is complete; 314 SimHash candidates remain under review, so deduplication is not complete.
 - Source-rights triage is documented, but it is **not legal advice, legal clearance, or publisher permission**.
 - `data/rights_approvals.json` remains empty. No third-party source is promoted to training-approved status.
 - IndicCorp v2 and all Stage 2 third-party candidates remain quarantined pending source-specific rights and attribution evidence.
