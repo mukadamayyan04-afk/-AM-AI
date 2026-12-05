@@ -1,0 +1,54 @@
+import importlib.util
+import unittest
+from pathlib import Path
+
+MODULE_PATH = Path(__file__).resolve().parents[1] / "src/novara/data/build_stage2_final_corpus.py"
+SPEC = importlib.util.spec_from_file_location("build_stage2_final_corpus", MODULE_PATH)
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+
+class Stage2Work56Tests(unittest.TestCase):
+    def test_normalization_collapses_case_unicode_and_whitespace(self):
+        self.assertEqual(MODULE.norm("  HÉLLO \n World "), MODULE.norm("héllo world"))
+
+    def test_approval_requires_exact_source_and_revision(self):
+        row = {"source_id": "dataset-a", "source_revision": "abc123"}
+        valid = [{
+            "source_id": "dataset-a", "source_revision": "abc123",
+            "status": "approved_for_training",
+            "evidence_urls": ["https://example.org/license"],
+            "attribution_text": "Dataset attribution"
+        }]
+        self.assertTrue(MODULE.approved(row, valid))
+        self.assertFalse(MODULE.approved(row, []))
+
+    def test_approval_rejects_revision_mismatch(self):
+        row = {"source_id": "dataset-a", "source_revision": "abc123"}
+        wrong = [{
+            "source_id": "dataset-a", "source_revision": "def456",
+            "status": "approved_for_training",
+            "evidence_urls": ["https://example.org/license"],
+            "attribution_text": "Dataset attribution"
+        }]
+        self.assertFalse(MODULE.approved(row, wrong))
+
+    def test_approval_rejects_missing_evidence_or_attribution(self):
+        row = {"source_id": "dataset-a", "source_revision": "abc123"}
+        weak = [{
+            "source_id": "dataset-a", "source_revision": "abc123",
+            "status": "approved_for_training", "evidence_urls": [],
+            "attribution_text": ""
+        }]
+        self.assertFalse(MODULE.approved(row, weak))
+
+    def test_simhash_is_deterministic(self):
+        text = "Roman Hinglish deterministic tokenizer test sample"
+        self.assertEqual(MODULE.simhash(text), MODULE.simhash(text))
+
+    def test_redaction_placeholder_is_not_counted_as_social_handle(self):
+        text = "@USER is a redaction placeholder"
+        hits = MODULE.PATTERNS["social_handle"].findall(text)
+        self.assertEqual([h for h in hits if h.lower() != "@user"], [])
+
+if __name__ == "__main__":
+    unittest.main()
