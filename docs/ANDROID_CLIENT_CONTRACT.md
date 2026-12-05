@@ -14,7 +14,7 @@ This document defines the stable HTTP contract for a native Android client. It i
 - `GET /health`: process health; does not prove a model checkpoint is loaded.
 - `GET /ready`: model readiness; returns 503 when checkpoint/tokenizer/runtime cannot load.
 - `GET /v1/models`: authenticated model listing.
-- `POST /v1/chat/completions`: bounded text generation.
+- `POST /v1/chat/completions`: bounded text generation from a prompt string or structured message array.\n- `POST /v1/chat/messages`: structured multi-turn chat with optional request-scoped reference documents.\n- `POST /v1/chat/batch`: static batch generation for up to eight equal-token-length prompts; this is not continuous batching.\n- `POST /v1/memory`, `GET /v1/memory`, `GET /v1/memory/{key}`, `DELETE /v1/memory/{key}`, `DELETE /v1/memory`: local-only explicit-consent memory operations.
 
 Request example:
 
