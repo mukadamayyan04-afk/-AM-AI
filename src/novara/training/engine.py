@@ -118,6 +118,8 @@ def train(config, train_bin, val_bin, tokenizer_json, output_dir,
             running += float(loss.detach().item())
         scaler.unscale_(optimizer)
         grad_norm = float(clip_grad_norm_(model.parameters(), grad_clip).item())
+        if not math.isfinite(grad_norm):
+            raise FloatingPointError("Non-finite gradient norm; refusing optimizer step")
         scaler.step(optimizer)
         scaler.update()
         scheduler.step()
