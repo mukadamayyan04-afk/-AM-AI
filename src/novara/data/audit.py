@@ -184,6 +184,8 @@ def audit_splits(
             not cross_exact
             and not group_overlap
             and not missing
+            and not counts.get("train_within_split_duplicates", 0)
+            and not counts.get("validation_within_split_duplicates", 0)
             and not counts.get("train_invalid_records", 0)
             and not counts.get("validation_invalid_records", 0)
         ),
