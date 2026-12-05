@@ -115,7 +115,7 @@ This is AI-assisted triage, **not qualified native-human sign-off**. No records 
 ## WP4 progress — reproducible CPU CI harness
 
 - Added `requirements-ci.txt` with pinned CPU-only PyTorch 2.6.0, NumPy 2.2.6 and pytest 8.3.5.
-- Added `.github/workflows/ci.yml` for Python 3.11.2. It installs the pinned CPU environment, records runtime versions/CUDA availability, compiles source and tests, and runs the complete pytest suite on pushes, pull requests and manual dispatch.
+- Added `.github/workflows/novara-tests.yml` for Python 3.11.2. It installs the pinned CPU environment, records runtime versions/CUDA availability, compiles source and tests, and runs the complete pytest suite on pushes, pull requests and manual dispatch.
 - This is a reproducible **CPU verification** harness only. It does not provision a CUDA GPU, approve data rights, bypass dataset gates, or authorize 42M training.
 - Workflow execution result is pending; no CI pass is claimed until GitHub Actions reports success.
 - ProductOS remote sandbox execution is currently unavailable because its cycle credits are exhausted. GitHub repository updates remain available; no further shell tests were run in this turn.
