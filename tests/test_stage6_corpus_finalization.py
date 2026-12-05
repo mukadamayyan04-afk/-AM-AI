@@ -43,7 +43,19 @@ class CorpusFinalizationTests(unittest.TestCase):
                 "reviewer_qualification": "Native-language reviewer",
                 "reviewer_attestation": "I reviewed both complete source records and their context.",
             })
-        self.review.write_text(json.dumps({"schema_version": 2, "decisions": [row]}), encoding="utf-8")
+        self.review.write_text(json.dumps({
+            "schema_version": 2,
+            "dataset_revision": "rev-a",
+            "train_sha256": hashlib.sha256(b"").hexdigest(),
+            "validation_sha256": hashlib.sha256(b"").hexdigest(),
+            "audit_evidence": {
+                "dataset_revision": "rev-a",
+                "train_sha256": hashlib.sha256(b"").hexdigest(),
+                "validation_sha256": hashlib.sha256(b"").hexdigest(),
+                "candidate_pairs": 1,
+            },
+            "decisions": [row],
+        }), encoding="utf-8")
 
     def test_unresolved_human_review_blocks_finalization(self):
         self.write_review(False)
