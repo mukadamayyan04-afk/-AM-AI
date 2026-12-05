@@ -1,6 +1,7 @@
 # tests/test_stage2_work5_6.py
 
 import importlib.util
+import json
 import unittest
 from pathlib import Path
 
@@ -10,6 +11,24 @@ MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 
 class Stage2Work56Tests(unittest.TestCase):
+
+    def test_quarantine_snapshot_preserves_all_exact_duplicate_rows(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            rows = [
+                ("a.jsonl", 1, {"text": "Same text", "source_id": "source-a"}),
+                ("b.jsonl", 2, {"text": " same   TEXT ", "source_id": "source-b"}),
+                ("c.jsonl", 3, {"text": "Different text", "source_id": "source-c"}),
+            ]
+            snapshot, queue, groups = MODULE.write_quarantine_snapshot(rows, Path(directory))
+            saved = [json.loads(line) for line in snapshot.read_text(encoding="utf-8").splitlines()]
+            review = json.loads(queue.read_text(encoding="utf-8"))
+            self.assertEqual(len(saved), 3)
+            self.assertEqual(len(groups), 1)
+            self.assertEqual(len(groups[0]["records"]), 2)
+            self.assertFalse(review["automatic_deletion"])
+            self.assertEqual(groups[0]["status"], "unresolved")
+
     def test_normalization_collapses_case_unicode_and_whitespace(self):
         self.assertEqual(MODULE.norm("  HÉLLO \n World "), MODULE.norm("héllo world"))
 
