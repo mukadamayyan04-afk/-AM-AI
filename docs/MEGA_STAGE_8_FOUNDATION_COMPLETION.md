@@ -99,3 +99,24 @@ Additional implementation committed directly to `main`:
 - Exposed `top_p`, `repetition_penalty` and `seed` on the HTTP chat endpoint.
 - Added tests for seeded repeatability and nucleus-filter behavior.
 - This is decoding-control infrastructure; it does not improve the weights' learned knowledge or replace missing KV-cache/batching optimization.
+
+
+## Follow-up hardening and verification note — 2026-12-05
+
+- Added a full Stage 8 foundation test module covering explicit memory opt-in, per-user isolation, deletion, retrieval source attribution, untrusted-evidence boundaries, generation validation, seeded sampling, coding prompt bounds, and bounded allowlisted tool execution.
+- GitHub Actions run [47531664670](https://github.com/mukadamayyan04-afk/-AM-AI/actions/runs/47531664670) completed its full-suite test step successfully. Downloaded evidence artifact reports **180 passed / 180 collected**, exit code 0. Compile and readiness snapshot steps also succeeded.
+- Readiness artifact still reports `not_ready`: 0/314 human duplicate reviews, zero rights approvals, no approved production corpus, no verified CUDA device, no base/SFT checkpoints, no baseline/SFT evaluations and no release manifest.
+- After that CI snapshot, SQLite connection lifecycle was hardened to commit/rollback and always close connections. A focused upsert test was added in a later commit; that follow-up commit has not yet received a separately verified CI run. Do not attribute the 180-test result to that later change.
+- Added `docs/STAGE8_BENCHMARK_PROTOCOL.md` covering per-language/category held-out benchmarks, leakage prevention, evaluation reporting, training diagnostics and release gates.
+- Expanded `docs/ANDROID_CLIENT_CONTRACT.md` with streaming states, security requirements and decoding controls. It remains a contract only, not an Android APK/device validation.
+
+### Remaining software limitations
+
+- The Python local lexical retriever is not vector/semantic RAG and is not yet connected to an automatic answer-generation pipeline.
+- The explicit local memory store is not yet integrated into API/UI consent and user controls.
+- The Android integration remains documentation/API contract only; no native client or on-device inference backend.
+- KV cache, continuous batching and measured mobile inference optimization remain unimplemented.
+- Context packing exists as a helper but the current HTTP API still accepts a single prompt string rather than structured message arrays.
+- Safety mechanisms are bounded tools, API controls and untrusted-evidence delimiters; they are not a fully trained moderation/safety model.
+
+**Current Stage 8: IN PROGRESS.** Software components are materially expanded, but do not mark the stage complete while these integration/optimization items and external training gates remain open.
