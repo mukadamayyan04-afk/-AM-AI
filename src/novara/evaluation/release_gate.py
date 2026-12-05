@@ -62,7 +62,18 @@ def validate_release_manifest(manifest_path: str | Path) -> dict:
     tests = doc.get("full_test_suite")
     if not isinstance(tests, dict) or tests.get("passed") is not True:
         raise ValueError("Full test suite must be explicitly marked passed")
-    _json_report(root, tests.get("report"), "full_test_suite report")
+    test_report = _json_report(root, tests.get("report"), "full_test_suite report")
+    summary = test_report.get("summary")
+    if not isinstance(summary, dict):
+        raise ValueError("Full test report must contain a machine-readable summary")
+    total = summary.get("total")
+    passed = summary.get("passed")
+    failed = summary.get("failed")
+    skipped = summary.get("skipped", 0)
+    if (type(total) is not int or type(passed) is not int or type(failed) is not int
+            or type(skipped) is not int or total < 1 or passed + failed + skipped > total
+            or failed != 0):
+        raise ValueError("Full test report is incomplete or contains failing tests")
     gates = doc.get("data_gates")
     required_gates = ("duplicate_review_passed", "pretraining_rights_passed", "sft_rights_passed")
     if not isinstance(gates, dict) or any(gates.get(key) is not True for key in required_gates):
