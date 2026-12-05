@@ -47,7 +47,7 @@ def test_stage15_sft_training_smoke(tmp_path):
     prepared = tmp_path / "prepared.jsonl"
     prepare_sft(source, tokenizer_path, prepared, max_seq_len=64)
     result = train_sft(cfg, str(prepared), str(tokenizer_path), str(tmp_path / "run"),
-                       max_steps=1, batch_size=1, save_interval=1)
+                       max_steps=1, batch_size=1, save_interval=1, allow_random_init=True, allow_unreviewed_data=True)
     assert result["steps"] == 1
     assert (tmp_path / "run" / "latest-sft.pt").is_file()
 
