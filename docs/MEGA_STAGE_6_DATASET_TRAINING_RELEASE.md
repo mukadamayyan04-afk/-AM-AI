@@ -252,3 +252,28 @@ This is a verified CPU test result only. GPU preflight, publisher approvals, hum
 - Latest CI for the additional corpus-integrity changes: [47503910050](https://github.com/mukadamayyan04-afk/-AM-AI/actions/runs/47503910050), pending at time of update.
 
 These checks improve engineering integrity but do not substitute for the pending qualified human review, source-owner rights approvals or GPU training environment.
+
+## Latest corpus-integrity CI verification — 2026-12-05
+
+- GitHub Actions run: [47503997303](https://github.com/mukadamayyan04-afk/-AM-AI/actions/runs/47503997303)
+- Tested commit: `0ac701c1aa6e995e2cf059c0ba273bdcf4cd7b14`.
+- Result: **success**.
+- Environment: Python 3.11.18, PyTorch 2.6.0+cpu, NumPy 2.2.6; CUDA unavailable in this CPU job.
+- `compileall`: passed.
+- Full pytest suite: **126 passed, 0 failed**.
+- Machine-readable pytest report artifact ID: `15925454350`.
+- This run verifies the corpus-integrity guards and the fixture correction for the empty-split tests. It is CPU CI evidence only, not a GPU preflight or model-training result.
+
+### Current Stage 6 status after latest CI
+
+- Engineering verification: **126/126 tests passing** on the latest committed code.
+- WP1 human duplicate-review sign-offs: **0/314**; AI triage is advisory and no final human decisions are recorded.
+- WP2 pretraining source rights approvals: **0**; SFT rights approvals: **0**.
+- WP3 production corpus: **not finalized**; the fail-closed gate correctly blocks it.
+- WP4 GPU environment: **not provisioned or verified**; no GPU preflight has run.
+- WP5 base 42M training: **not started**; no base checkpoint or training metrics.
+- WP6 SFT corpus: **not approved**.
+- WP7 SFT training: **not started**; no SFT checkpoint.
+- WP8 release: **blocked**; no real baseline/SFT evaluation pair or release manifest.
+
+**Status: latest CPU engineering test suite is green; Stage 6 itself remains IN PROGRESS.** Human review, source-owner permissions and a verified GPU environment are external prerequisites, not tasks that can be truthfully marked complete by code changes alone.
