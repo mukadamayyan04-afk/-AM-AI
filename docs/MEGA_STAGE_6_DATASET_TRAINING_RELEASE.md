@@ -156,3 +156,44 @@ The following engineering work has been committed. This is not a declaration tha
 - Final release: blocked by the above.
 
 **Current status: engineering gates and tooling implemented; external review, legal permissions, GPU execution, model training and release remain incomplete.**
+
+## Further combined execution — production data gates, training evidence and release hardening
+
+### WP3 — production corpus finalization tooling
+- Added `src/novara/data/finalize_corpus.py`. It requires a prepared schema-v3 manifest, exact split hashes, all 314 qualified human review attestations, exact-revision publisher/source-owner approvals, and a fresh full-split audit with zero unresolved near-duplicate candidates before writing a production-classified manifest.
+- Updated `src/novara/training/pretrain.py` to require an explicit `corpus_classification`. A production corpus must carry `finalization_status=approved`; a pilot corpus is rejected unless the explicit pilot override is passed. Unclassified prepared manifests cannot enter training.
+- Updated `src/novara/data/build_stage2_final_corpus.py`: exact-normalized duplicate groups are now queued for human review and **all original candidate rows are preserved**. The builder no longer silently drops the first/other rows based on normalization.
+- Added regression coverage for preserved duplicate candidates, corpus finalization blockers and production/pilot admission.
+- The production manifest is not generated now because both human review and rights gates are still empty. This is intentional fail-closed behavior.
+
+### WP4 — training environment and CI evidence
+- Added CUDA container and opt-in self-hosted GPU preflight workflow. A real GPU runner and host driver are still required.
+- CI now pins machine-readable pytest reporting dependencies and uploads `pytest-report.json` as an artifact even when tests fail.
+- The latest full test workflow is running at the time of this documentation update; its result must be checked before claiming a pass.
+
+### WP5 — base-model run integrity
+- Base trainer now rejects non-finite gradient norms before optimizer updates.
+- Pretraining run summary now records SHA-256 hashes for both `latest.pt` and `best.pt`, and refuses to report completion if either checkpoint is missing.
+- Actual 42M training has not run: no production corpus has passed WP1/WP2 gates and no GPU preflight has passed.
+
+### WP6–7 — SFT data and training evidence
+- Existing SFT formatter preserves assistant-only target masking, source/revision/license provenance and disjoint train/validation admission.
+- SFT run report now includes explicit completion status and the exact SFT checkpoint SHA-256.
+- No approved SFT source register or real base checkpoint exists; SFT training has not run.
+
+### WP8 — release evidence
+- Release validator now requires a machine-readable full-suite report with zero failing tests.
+- It binds baseline and SFT evaluation reports to the exact checkpoint hashes and same benchmark/case identity.
+- It also verifies base and SFT training-run reports identify the exact released checkpoints and that SFT records the exact base checkpoint it was trained from.
+- No release manifest can pass until the real checkpoints, training reports, evaluations, data approvals and clean full-suite report exist.
+
+### Current honest status
+- Engineering tooling for corpus finalization, GPU preflight, base/SFT run evidence and release validation is committed.
+- Human review decisions: 0/314.
+- Pretraining rights approvals: 0.
+- SFT rights approvals: 0.
+- Production corpus manifest: not created; correctly blocked.
+- GPU preflight: not run.
+- Base checkpoint: none.
+- SFT checkpoint: none.
+- Full CI: latest run pending at the time of this update.
