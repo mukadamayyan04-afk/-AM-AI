@@ -88,7 +88,7 @@ def write_quarantine_snapshot(rows, output_dir: Path):
     snapshot = output_dir / "quarantine_all_records.jsonl"
     with snapshot.open("w", encoding="utf-8") as handle:
         for _, _, row in rows:
-            handle.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\\n")
+            handle.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
     queue = output_dir / "exact_duplicate_review_queue.json"
     queue.write_text(json.dumps({
         "schema_version": 1,
@@ -96,7 +96,7 @@ def write_quarantine_snapshot(rows, output_dir: Path):
         "automatic_deletion": False,
         "groups": review_groups,
         "candidate_group_count": len(review_groups),
-    }, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+    }, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return snapshot, queue, review_groups
 
 
