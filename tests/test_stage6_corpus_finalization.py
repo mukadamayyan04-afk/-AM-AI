@@ -21,7 +21,7 @@ class CorpusFinalizationTests(unittest.TestCase):
             "schema_version": 3,
             "source_id": "source-a",
             "dataset_revisions": ["rev-a"],
-            "counts": {"train_records": 0, "validation_records": 0},
+            "counts": {"train_records": 1, "validation_records": 1},
             "outputs": {
                 "train": {"sha256": hashlib.sha256(b"").hexdigest()},
                 "validation": {"sha256": hashlib.sha256(b"").hexdigest()},
@@ -54,6 +54,9 @@ class CorpusFinalizationTests(unittest.TestCase):
         self.assertFalse(self.output.exists())
 
     def test_empty_splits_cannot_be_finalized_as_production(self):
+        manifest = json.loads(self.manifest.read_text(encoding="utf-8"))
+        manifest["counts"] = {"train_records": 0, "validation_records": 0}
+        self.manifest.write_text(json.dumps(manifest), encoding="utf-8")
         self.write_review(True)
         approval = {
             "source_id": "source-a", "source_revision": "rev-a",
