@@ -90,7 +90,8 @@ def validate_sft_admission(train_jsonl, validation_jsonl, tokenizer_metadata,
         approvals[key] = item
 
     observed_sources = {}
-    def inspect_split(path, expected_count):
+    train_record_hashes = set()
+    def inspect_split(path, expected_count, split_name):
         count = 0
         with Path(path).open(encoding="utf-8") as stream:
             for line_no, line in enumerate(stream, 1):
@@ -110,14 +111,21 @@ def validate_sft_admission(train_jsonl, validation_jsonl, tokenizer_metadata,
                     raise ValueError(f"SFT source/revision is not approved: {source_id}@{revision}")
                 if license_name not in approvals[key]["approved_licenses"]:
                     raise ValueError(f"SFT license is not approved for {source_id}@{revision}: {license_name}")
+                record_key = hashlib.sha256(json.dumps(
+                    {"input_ids": row.get("input_ids"), "labels": row.get("labels")},
+                    sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+                if split_name == "train":
+                    train_record_hashes.add(record_key)
+                elif record_key in train_record_hashes:
+                    raise ValueError("Exact encoded train/validation SFT leakage detected")
                 observed_sources[f"{source_id}@{revision}"] = observed_sources.get(f"{source_id}@{revision}", 0) + 1
                 count += 1
         if count != expected_count:
             raise ValueError(f"SFT record count mismatch for {path}: expected {expected_count}, got {count}")
 
-    inspect_split(train_path, manifest.get("train_records", -1))
+    inspect_split(train_path, manifest.get("train_records", -1), "train")
     if validation_jsonl:
-        inspect_split(validation_jsonl, manifest.get("validation_records", -1))
+        inspect_split(validation_jsonl, manifest.get("validation_records", -1), "validation")
     if observed_sources != manifest.get("source_revisions"):
         raise ValueError("SFT manifest source/revision counts do not match encoded records")
     return {
