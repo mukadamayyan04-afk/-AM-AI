@@ -9,7 +9,9 @@ This tool never treats a dataset-card label as blanket permission.
 from __future__ import annotations
 import argparse, ast, hashlib, json, re, unicodedata
 from collections import Counter, defaultdict
+from datetime import date
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[3]
 CANDIDATE_DIR = ROOT / "data/raw/stage2_work3_4"
@@ -91,13 +93,28 @@ def approved(row, approvals):
     """Require an exact revision and explicit underlying-rights/pretraining evidence."""
     for item in approvals:
         evidence = item.get("evidence_urls")
+        def valid_https_url(url):
+            if not isinstance(url, str) or url != url.strip():
+                return False
+            try:
+                parsed = urlsplit(url)
+                return parsed.scheme == "https" and bool(parsed.hostname)
+            except ValueError:
+                return False
+
         valid_evidence = (
             isinstance(evidence, list)
             and bool(evidence)
-            and all(isinstance(url, str) and url.startswith("https://") for url in evidence)
+            and all(valid_https_url(url) for url in evidence)
         )
         review_date = item.get("review_date")
-        valid_date = isinstance(review_date, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", review_date)
+        try:
+            valid_date = (
+                isinstance(review_date, str)
+                and date.fromisoformat(review_date).isoformat() == review_date
+            )
+        except ValueError:
+            valid_date = False
         if (
             item.get("source_id") == row.get("source_id")
             and item.get("source_revision") == row.get("source_revision")
