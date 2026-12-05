@@ -35,6 +35,7 @@ A hosted API wrapper, a random checkpoint, a tiny pilot, or a model architecture
 
 - Added `src/novara/readiness.py`, a read-only readiness snapshot CLI. It reports the human-review queue, rights-register record counts, production-manifest state, verified CUDA-device evidence and required artifact presence.
 - Added `tests/test_stage7_readiness.py` to ensure empty approval registers, incomplete human review and a CUDA report with no device cannot be marked ready.
+- Hardened the snapshot so SFT readiness requires an explicit successful SFT admission report, and release readiness requires the existing release validator to accept the complete manifest and hash/report evidence. Merely having a release-manifest file is not enough.
 - The snapshot is deliberately not an approval engine: existing corpus, rights, training and release validators remain authoritative. It cannot authenticate people or legal permission.
 
 Run the snapshot from the repository root:
@@ -51,6 +52,7 @@ python -m novara.readiness \
   --gpu-preflight-report path/to/gpu-preflight.json \
   --base-checkpoint path/to/base.pt \
   --sft-manifest path/to/sft-manifest.json \
+  --sft-admission-report path/to/sft-admission.json \
   --sft-checkpoint path/to/sft.pt \
   --baseline-evaluation path/to/base-eval.json \
   --sft-evaluation path/to/sft-eval.json \
