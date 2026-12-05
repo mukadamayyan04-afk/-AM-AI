@@ -1,5 +1,3 @@
-# data/sources.json
-
 {
   "schema_version": 2,
   "policy": "Track immutable revisions, dataset-card license declarations, source provenance, and training suitability separately. A repository license label does not establish rights in third-party underlying text. Source-rights audit 2026-12-05: fail closed when underlying text rights are unclear; repository/packaging license is not blanket clearance for third-party text. See docs/reports/dataset_source_rights_audit.md.",
@@ -372,7 +370,10 @@
       "rights_review": {
         "rights_status": "upstream_noncommercial_and_component_rights_review_required",
         "rights_basis": "HinGE declares CC-BY-4.0, but its official card identifies IITB English-Hindi parallel sentences as the source. The official IITB corpus page declares CC-BY-NC-4.0 and says constituent corpora retain their respective licenses; source-level scope and derivative obligations therefore remain unresolved.",
-        "evidence_urls": ["https://huggingface.co/datasets/LingoIITGN/HinGE", "https://www.cfilt.iitb.ac.in/iitb_parallel/"],
+        "evidence_urls": [
+          "https://huggingface.co/datasets/LingoIITGN/HinGE",
+          "https://www.cfilt.iitb.ac.in/iitb_parallel/"
+        ],
         "training_decision": "Hold. Do not approve for training until the retained human-generated field's upstream source and derivative obligations are reviewed. Do not assume the dataset-level CC-BY-4.0 declaration overrides the IITB source terms."
       }
     },
