@@ -43,15 +43,17 @@ python -m novara.training.sft \
 - Evaluation handles one-shot iterators correctly, rejects empty/oversized benchmark inputs and includes ordered case IDs in each report.
 - Reports are written atomically using unique same-directory temporary files; invalid non-finite JSON values are rejected.
 - Added a 16-case, five-category starter benchmark at `evaluation/benchmarks/reasoning_v1.jsonl`. Its SHA-256 is `8fc6495292d1b5faa62813fb71f9a66fc88051a12475c1480970c196f5563ca4`. It is a small regression smoke suite, not a validated measure of broad reasoning ability.
+- Added `python -m novara.evaluation.checkpoint` to evaluate an actual checkpoint with fixed decoding settings, hash the checkpoint/tokenizer identity, score only generated continuation (not the prompt), and save a reproducible report. `top_k=1` is used by default to make decoding greedy except exact-logit ties.
 - SFT now writes `sft_run_report.json` with checkpoint/data hashes, admission evidence hash, model config, device/runtime and training hyperparameters. Resume verifies the original base-checkpoint hash and refuses a target step not beyond the saved step.
 
 Example usage from Python:
 
 ```python
-from novara.evaluation.tasks import load_cases, evaluate_responses, compare_reports
+from novara.evaluation.tasks import load_cases, compare_reports
+from novara.evaluation.checkpoint import evaluate_runtime
 cases = load_cases("evaluation/benchmarks/reasoning_v1.jsonl")
-baseline = evaluate_responses(cases, baseline_responder)
-candidate = evaluate_responses(cases, candidate_responder)
+baseline = evaluate_runtime(baseline_runtime, cases, "baseline.pt")
+candidate = evaluate_runtime(candidate_runtime, cases, "candidate.pt")
 comparison = compare_reports(baseline, candidate)
 ```
 
@@ -62,6 +64,7 @@ The benchmark must remain separate from all pretraining/SFT data. It should incl
 - Python compilation for source and tests: passed.
 - `git diff --check`: passed.
 - Reasoning harness smoke: 16 cases loaded across five categories; generator handling, benchmark hash, report comparison and case identity checks passed using a synthetic responder (not a model capability score).
+- Checkpoint evaluator adapter test added with a fake runtime to verify prompt tokens are excluded from scored output; real checkpoint evaluation remains blocked until a trained checkpoint and PyTorch runtime are available.
 - Pytest test cases expanded for generator/empty-input handling, report tampering, SFT license mismatch and exact encoded split leakage; they remain unexecuted because pytest is not installed in this sandbox and package installation failed.
 - Standard-library smoke checks: SFT admission (hashes, exact source/revision approval, license) passed; reasoning evaluation and same-benchmark comparison passed.
 - Pytest could not run in this ProductOS sandbox (`pytest` is not installed). No full-suite pass is claimed.
