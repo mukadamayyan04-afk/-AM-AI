@@ -1,3 +1,5 @@
+# data/README.md
+
 # NOVARA data intake
 
 ## Current pilot source
@@ -48,3 +50,8 @@ For the independent native tokenizer v2, the bounded IndicCorp v2 sample was re-
 
 ## Dataset quality audit
 Prepared manifests include source/output SHA-256 hashes and split metadata. Run `python -m novara.data.audit --train <train.jsonl> --validation <validation.jsonl> --output <report.json>` to verify provenance, exact duplicate leakage, group leakage, and approximate near-duplicate candidates. The near-duplicate check is sampled and advisory only. See `docs/reports/` for the current bounded pilot reports.
+
+
+## Mega Stage 2 Work 3 + 4 — English, Hinglish and code candidates
+
+The bounded collection is stored in `data/raw/stage2_work3_4/` (git-ignored). It contains 79 English Public-Domain-labelled Common Pile/Project Gutenberg candidates, 4,795 human-generated HinGE Roman Hinglish variants, 13,669 PHINC Roman Hinglish sentences, and 500 Python code samples selected from repository-level permissive-license labels. The reproducible collector is `src/novara/data/collect_stage2_work3_4.py`. See `docs/reports/stage2_work3_4_collection_report.md` for SHA-256 values, source revisions, quality checks and rights restrictions. **None of these new third-party samples is cleared for final training yet.**
