@@ -11,10 +11,11 @@ from ..config import NovaraConfig
 from ..model import NovaraModel
 from ..tokenizer import NovaraTokenizer
 from .checkpoint import save_checkpoint, load_checkpoint
+from .sft_governance import validate_sft_admission, sha256_file
 
 
 class SFTDataset:
-    def __init__(self, path, max_seq_len):
+    def __init__(self, path, max_seq_len, vocab_size=None):
         self.rows = []
         with Path(path).open(encoding="utf-8") as stream:
             for line_no, line in enumerate(stream, 1):
@@ -27,9 +28,11 @@ class SFTDataset:
                     raise ValueError(f"Invalid SFT row at {path}:{line_no}") from exc
                 if not isinstance(x, list) or not isinstance(y, list) or len(x) != len(y) or not x:
                     raise ValueError(f"Invalid SFT arrays at {path}:{line_no}")
-                if len(x) > max_seq_len or any(not isinstance(t, int) or t < 0 for t in x):
+                if len(x) > max_seq_len or any(type(t) is not int or t < 0 or
+                        (vocab_size is not None and t >= vocab_size) for t in x):
                     raise ValueError(f"Invalid input token IDs/length at {path}:{line_no}")
-                if any(not isinstance(t, int) or (t != -100 and t < 0) for t in y):
+                if any(type(t) is not int or (t != -100 and
+                        (t < 0 or (vocab_size is not None and t >= vocab_size))) for t in y):
                     raise ValueError(f"Invalid label IDs at {path}:{line_no}")
                 if not any(t != -100 for t in y):
                     raise ValueError(f"No supervised assistant tokens at {path}:{line_no}")
@@ -50,22 +53,28 @@ class SFTDataset:
 
 def _evaluate(model, dataset, tokenizer, device, batch_size, max_batches=32):
     model.eval()
-    losses = []
+    weighted_loss = 0.0
+    supervised_tokens = 0
     with torch.no_grad():
         limit = min(len(dataset.rows), batch_size * max_batches)
         for start in range(0, limit, batch_size):
             indices = list(range(start, min(start + batch_size, limit)))
             x, y = dataset.batch(indices, tokenizer.pad_token_id, device, model.config.max_seq_len)
-            losses.append(float(model(x, y).loss.item()))
-    if not losses:
-        raise ValueError("Validation dataset produced no batches")
-    return sum(losses) / len(losses)
+            token_count = int((y != -100).sum().item())
+            if token_count:
+                weighted_loss += float(model(x, y).loss.item()) * token_count
+                supervised_tokens += token_count
+    if not supervised_tokens:
+        raise ValueError("Validation dataset produced no supervised assistant tokens")
+    return weighted_loss / supervised_tokens
 
 
 def train_sft(config, train_jsonl, tokenizer_json, output_dir, max_steps=500,
               batch_size=4, learning_rate=5e-5, eval_jsonl=None, save_interval=100,
               resume=None, seed=2026, require_cuda=False, grad_accum=1,
-              eval_interval=None, grad_clip=1.0):
+              eval_interval=None, grad_clip=1.0, base_checkpoint=None,
+              manifest_path=None, approvals_path="data/sft_rights_approvals.json",
+              allow_random_init=False, allow_unreviewed_data=False):
     eval_interval = eval_interval or save_interval
     if min(max_steps, batch_size, save_interval, grad_accum, eval_interval) < 1 or learning_rate <= 0 or grad_clip <= 0:
         raise ValueError("Training steps, batch sizes, intervals, learning rate and grad_clip must be positive")
@@ -81,9 +90,27 @@ def train_sft(config, train_jsonl, tokenizer_json, output_dir, max_steps=500,
     if tokenizer.vocab_size != config.vocab_size:
         raise ValueError("Tokenizer/model vocabulary mismatch")
     identity = tokenizer.metadata()
-    train_data = SFTDataset(train_jsonl, config.max_seq_len)
-    val_data = SFTDataset(eval_jsonl, config.max_seq_len) if eval_jsonl else None
+    if not allow_unreviewed_data:
+        if not eval_jsonl:
+            raise ValueError("A disjoint held-out validation JSONL is required for production SFT")
+        if not manifest_path:
+            manifest_path = str(train_jsonl) + ".manifest.json"
+        admission = validate_sft_admission(train_jsonl, eval_jsonl, identity,
+                                           manifest_path, approvals_path)
+    else:
+        admission = {"admitted": False, "reason": "explicit smoke-test override"}
+    train_data = SFTDataset(train_jsonl, config.max_seq_len, config.vocab_size)
+    val_data = SFTDataset(eval_jsonl, config.max_seq_len, config.vocab_size) if eval_jsonl else None
     model = NovaraModel(config).to(device)
+    base_checkpoint_sha256 = None
+    if base_checkpoint:
+        base_checkpoint_sha256 = sha256_file(base_checkpoint)
+        base_state = load_checkpoint(base_checkpoint, model, map_location=device, restore_random=False,
+                                     expected_tokenizer_metadata=identity)
+        if base_state.get("config") != config.to_dict():
+            raise ValueError("Base checkpoint model configuration does not match the active SFT config")
+    elif not allow_random_init and not resume:
+        raise ValueError("A trained NOVARA base checkpoint is required; use allow_random_init only for smoke tests")
     optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate, betas=(0.9, 0.95), weight_decay=0.01)
     start, best_val = 0, float("inf")
     out = Path(output_dir)
@@ -91,6 +118,14 @@ def train_sft(config, train_jsonl, tokenizer_json, output_dir, max_steps=500,
     if resume:
         state = load_checkpoint(resume, model, optimizer, map_location=device, restore_random=True,
                                 expected_tokenizer_metadata=identity)
+        if state.get("config") != config.to_dict():
+            raise ValueError("Resume checkpoint model configuration does not match the active SFT config")
+        prior_extra = state.get("extra") or {}
+        prior_admission = prior_extra.get("sft_admission")
+        if not allow_unreviewed_data and prior_admission != admission:
+            raise ValueError("Resume checkpoint SFT data/approval identity differs from the active run")
+        if base_checkpoint_sha256 is None:
+            base_checkpoint_sha256 = prior_extra.get("base_checkpoint_sha256")
         start = int(state["step"])
         best_val = state.get("best_val_loss") or best_val
     history = out / "sft_metrics.jsonl"
@@ -121,11 +156,14 @@ def train_sft(config, train_jsonl, tokenizer_json, output_dir, max_steps=500,
             if val_loss < best_val:
                 best_val = val_loss
                 save_checkpoint(out / "best-sft.pt", model, optimizer, None, completed, config,
-                                best_val, extra={"stage": "instruction-sft"}, tokenizer_metadata=identity)
+                                best_val, extra={"stage": "instruction-sft",
+                                                "base_checkpoint_sha256": base_checkpoint_sha256,
+                                                "sft_admission": admission}, tokenizer_metadata=identity)
         if completed % save_interval == 0 or completed == max_steps:
             save_checkpoint(out / "latest-sft.pt", model, optimizer, None, completed, config,
                             best_val if best_val != float("inf") else None,
-                            extra={"stage": "instruction-sft"}, tokenizer_metadata=identity)
+                            extra={"stage": "instruction-sft", "base_checkpoint_sha256": base_checkpoint_sha256,
+                                   "sft_admission": admission}, tokenizer_metadata=identity)
         with history.open("a", encoding="utf-8") as stream:
             stream.write(json.dumps(record) + "\n")
         if completed % eval_interval == 0 or completed == max_steps:
@@ -135,7 +173,10 @@ def train_sft(config, train_jsonl, tokenizer_json, output_dir, max_steps=500,
             "steps_completed": completed_steps, "global_step": max_steps,
             "examples": len(train_data.rows),
             "best_validation_loss": None if best_val == float("inf") else best_val,
-            "checkpoint": str(out / "latest-sft.pt"), "parameters": model.parameter_count()}
+            "checkpoint": str(out / "latest-sft.pt"), "parameters": model.parameter_count(),
+            "base_checkpoint_sha256": base_checkpoint_sha256,
+            "train_jsonl_sha256": sha256_file(train_jsonl),
+            "sft_admission": admission}
 
 
 def main():
@@ -148,12 +189,20 @@ def main():
     p.add_argument("--eval-interval", type=int, default=100); p.add_argument("--save-interval", type=int, default=100)
     p.add_argument("--grad-clip", type=float, default=1.0); p.add_argument("--resume")
     p.add_argument("--require-cuda", action="store_true")
+    p.add_argument("--base-checkpoint")
+    p.add_argument("--manifest")
+    p.add_argument("--approvals", default="data/sft_rights_approvals.json")
+    p.add_argument("--allow-random-init", action="store_true", help="Smoke tests only; never use for a real SFT run")
+    p.add_argument("--allow-unreviewed-data", action="store_true", help="Smoke tests only; bypasses source approval admission")
     a = p.parse_args()
     cfg = NovaraConfig.from_json(a.config)
     result = train_sft(cfg, a.train_jsonl, a.tokenizer, a.output_dir, a.max_steps,
                        a.batch_size, a.learning_rate, a.eval_jsonl, a.save_interval,
                        a.resume, require_cuda=a.require_cuda, grad_accum=a.grad_accum,
-                       eval_interval=a.eval_interval, grad_clip=a.grad_clip)
+                       eval_interval=a.eval_interval, grad_clip=a.grad_clip,
+                       base_checkpoint=a.base_checkpoint, manifest_path=a.manifest,
+                       approvals_path=a.approvals, allow_random_init=a.allow_random_init,
+                       allow_unreviewed_data=a.allow_unreviewed_data)
     print(json.dumps(result, indent=2))
 
 
