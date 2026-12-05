@@ -80,13 +80,22 @@ Additional implementation committed directly to `main`:
 | 7 RAG | Local lexical retriever and source-attributed evidence formatter implemented; no vector/semantic retrieval |
 | 8 Safety controls | API/tool hardening and untrusted retrieval boundaries exist; full policy evaluation remains |
 | 9 Inference optimization | CPU INT8 path exists; KV cache/batching and measured throughput work remain |
-| 10 Generation controls | Shared parameter validator added; sampler integration, stop-sequence handling and seeded determinism remain |
+| 10 Generation controls | Top-k/top-p, repetition penalty and seeded sampling wired into runtime/API; stop-sequence handling remains |
 | 11 API completion | Existing FastAPI API and SSE path; structured messages and full integration tests remain |
 | 12 Android integration | Client contract documented; native Android client and device/network tests remain |
 | 13 Benchmark expansion | Starter benchmark/evaluators exist; broad held-out code/multilingual/regression datasets remain |
 | 14 Training diagnostics | Existing run/checkpoint reports; actual production training telemetry cannot be verified without training |
 | 15 Docs and packaging | Android contract and existing export/registry docs; release bundle and install verification remain |
 
-**CI verification for the combined software push:** GitHub Actions run [47513886385](https://github.com/mukadamayyan04-afk/-AM-AI/actions/runs/47513886385), tested commit `17c489e45f87da1fde913c194bfd8e7f88188b09`, completed successfully. Full suite: **160 passed, 0 failed**; compile and readiness snapshot steps also succeeded. Artifact digest: `sha256:a594b872440b654484cefc1900438258fb5dd9021c52df7bde4a07d901b885dc`. The tracker-only commit is later and does not alter the tested code. The readiness gate must remain `not_ready` until genuine data review/rights approval, GPU training, trained checkpoints and release evaluation exist.
+**CI verification for the first software push:** run [47513886385](https://github.com/mukadamayyan04-afk/-AM-AI/actions/runs/47513886385) passed **160 tests**. Subsequent decoding integration run [47514078463](https://github.com/mukadamayyan04-afk/-AM-AI/actions/runs/47514078463), tested commit `83d5e8301a163eaf6871ea933de585f92228da9f`, completed successfully with **163 passed, 0 failed**; compile and readiness snapshot steps also succeeded. The readiness gate must remain `not_ready` until genuine data review/rights approval, GPU training, trained checkpoints and release evaluation exist.
 
 **Not closable from repository code alone:** 314 qualified human duplicate-review sign-offs, publisher/source-owner rights permissions, and actual GPU pretraining/SFT runs. These are explicitly not marked complete.
+
+
+### Decoding integration follow-up
+
+- Added nucleus (top-p) filtering, repetition penalty and seeded sampling in `src/novara/inference/generation.py`.
+- Wired the shared decoding path into both runtime generation and streaming.
+- Exposed `top_p`, `repetition_penalty` and `seed` on the HTTP chat endpoint.
+- Added tests for seeded repeatability and nucleus-filter behavior.
+- This is decoding-control infrastructure; it does not improve the weights' learned knowledge or replace missing KV-cache/batching optimization.
