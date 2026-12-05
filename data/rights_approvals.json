@@ -1,0 +1,5 @@
+{
+  "schema_version": 1,
+  "policy": "Fail closed. Only exact source_id + immutable source_revision approvals with evidence URLs and attribution text may enter a training corpus. Dataset-card license labels alone are insufficient.",
+  "approvals": []
+}
