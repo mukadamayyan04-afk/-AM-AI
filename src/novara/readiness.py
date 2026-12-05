@@ -34,6 +34,7 @@ def build_readiness_report(
     gpu_preflight_report: str | Path | None = None,
     base_checkpoint: str | Path | None = None,
     sft_manifest: str | Path | None = None,
+    sft_admission_report: str | Path | None = None,
     sft_checkpoint: str | Path | None = None,
     baseline_evaluation: str | Path | None = None,
     sft_evaluation: str | Path | None = None,
@@ -87,9 +88,15 @@ def build_readiness_report(
         and len(gpu_runtime["devices"]) > 0
     )
 
+    sft_admission_doc = _load(sft_admission_report)
+    sft_admitted = bool(
+        isinstance(sft_admission_doc, dict) and sft_admission_doc.get("admitted") is True
+    )
+
     artifacts = {
         "base_checkpoint": _exists(base_checkpoint),
         "sft_manifest": _exists(sft_manifest),
+        "sft_admission_report": _exists(sft_admission_report),
         "sft_checkpoint": _exists(sft_checkpoint),
         "baseline_evaluation": _exists(baseline_evaluation),
         "sft_evaluation": _exists(sft_evaluation),
@@ -104,15 +111,25 @@ def build_readiness_report(
     )
     sft_ready = bool(
         artifacts["base_checkpoint"]
-        and len(sft_approvals) > 0
+        and sft_admitted
         and artifacts["sft_manifest"]
     )
+    release_validation = None
+    release_validation_error = None
+    if _exists(release_manifest):
+        try:
+            from .evaluation.release_gate import validate_release_manifest
+            release_validation = validate_release_manifest(release_manifest)
+        except Exception as exc:
+            release_validation_error = str(exc)
+    release_validated = bool(
+        isinstance(release_validation, dict) and release_validation.get("valid") is True
+    )
     release_ready = bool(
-        base_ready and sft_ready
+        base_ready and sft_ready and release_validated
         and artifacts["sft_checkpoint"]
         and artifacts["baseline_evaluation"]
         and artifacts["sft_evaluation"]
-        and artifacts["release_manifest"]
     )
 
     return {
@@ -138,6 +155,8 @@ def build_readiness_report(
             "ready_to_start_base_training": base_ready,
             "ready_to_start_sft": sft_ready,
             "ready_for_release": release_ready,
+            "release_manifest_validated": release_validated,
+            "release_validation_error": release_validation_error,
         },
         "limitations": [
             "This is a read-only status summary, not a substitute for corpus, rights, training, or release validators.",
@@ -156,6 +175,7 @@ def main():
     parser.add_argument("--gpu-preflight-report")
     parser.add_argument("--base-checkpoint")
     parser.add_argument("--sft-manifest")
+    parser.add_argument("--sft-admission-report")
     parser.add_argument("--sft-checkpoint")
     parser.add_argument("--baseline-evaluation")
     parser.add_argument("--sft-evaluation")
@@ -171,6 +191,7 @@ def main():
         gpu_preflight_report=args.gpu_preflight_report,
         base_checkpoint=args.base_checkpoint,
         sft_manifest=args.sft_manifest,
+        sft_admission_report=args.sft_admission_report,
         sft_checkpoint=args.sft_checkpoint,
         baseline_evaluation=args.baseline_evaluation,
         sft_evaluation=args.sft_evaluation,
